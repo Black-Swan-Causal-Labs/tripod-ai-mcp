@@ -1,0 +1,8057 @@
+{
+ "source": {
+  "citation": "Zamagni G, Fregona C, Barbieri M, Scalia MS, Monasta L, Lees C, Stampalija T, Barbati G. Assessing adherence to TRIPOD+AI guidelines in machine learning models for predicting small for gestational age and fetal growth restriction: a systematic review. Am J Obstet Gynecol MFM 2026;8:101862.",
+  "table": "Table 3",
+  "scale": "1 = not adherent, 2 = poorly adherent, 3 = mostly adherent, 4 = fully adherent, dash = not applicable",
+  "scored_sections": "methods, results and discussion only",
+  "n_papers": 20,
+  "n_leaves": 38,
+  "n_cells": 760
+ },
+ "caveats": [
+  "The 38 leaves coded are the methods, results and discussion items only. Title, abstract, introduction, ethics, open science and PPI leaves were NOT coded by this review and must be excluded from any agreement computation rather than treated as disagreements.",
+  "8 leaves are constant at the floor across all 20 papers (12d, 14, 16, 20c, 23b, 24, 27a, 27b), so Cohen's kappa is undefined for them. Read Gwet's AC1 on those leaves.",
+  "The 20 papers span 1997-2023 and therefore mostly PREDATE TRIPOD+AI (January 2024). Low reporting rates are expected and are not evidence about post-guideline practice.",
+  "This review coded 6c, 8b and 8c as not_applicable for every paper. This spec's applicability rules are deliberately narrower, so disagreement on those three leaves is expected BY DESIGN and should be adjudicated, not treated as instrument error. See DECISIONS.md.",
+  "Verdicts are a collapse of a 4-point scale onto a 4-verdict vocabulary, not native codings. `primary` and `sensitivity` differ only in whether Likert 3 ('mostly adherent') maps to partial or to reported."
+ ],
+ "likert_distribution": {
+  "-": 60,
+  "1": 342,
+  "2": 79,
+  "3": 139,
+  "4": 140
+ },
+ "leaf_order": [
+  "5a",
+  "5b",
+  "6a",
+  "6b",
+  "6c",
+  "7",
+  "8a",
+  "8b",
+  "8c",
+  "9a",
+  "9b",
+  "9c",
+  "10",
+  "11",
+  "12a",
+  "12b",
+  "12c",
+  "12d",
+  "12e",
+  "12f",
+  "12g",
+  "13",
+  "14",
+  "15",
+  "16",
+  "20a",
+  "20b",
+  "20c",
+  "21",
+  "22",
+  "23a",
+  "23b",
+  "24",
+  "25",
+  "26",
+  "27a",
+  "27b",
+  "27c"
+ ],
+ "floor_leaves": [
+  "12d",
+  "14",
+  "16",
+  "20c",
+  "23b",
+  "24",
+  "27a",
+  "27b"
+ ],
+ "collapse": {
+  "primary": {
+   "1": "not_reported",
+   "2": "partial",
+   "3": "partial",
+   "4": "reported",
+   "-": "not_applicable"
+  },
+  "sensitivity": {
+   "1": "not_reported",
+   "2": "partial",
+   "3": "reported",
+   "4": "reported",
+   "-": "not_applicable"
+  }
+ },
+ "codings": {
+  "primary": [
+   {
+    "manuscript_id": "zamagni-01",
+    "citation": "Gurgen 1997",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "2"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-02",
+    "citation": "Li 2016",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-03",
+    "citation": "Kuhle 2018",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "3"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-04",
+    "citation": "Signorini 2020",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12g",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-05",
+    "citation": "Crockart 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "2"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-06",
+    "citation": "Nguyen-Van 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "3"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-07",
+    "citation": "Odendaal 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "5b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "2"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-08",
+    "citation": "Pini 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-09",
+    "citation": "Saw 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-10",
+    "citation": "Tao 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "not_reported",
+      "likert": "1"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-11",
+    "citation": "Aslam 2022",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-12",
+    "citation": "Deval 2022",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "9b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "not_reported",
+      "likert": "1"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-13",
+    "citation": "Dieste-Perez 2022",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "3"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-14",
+    "citation": "Gomez-Jemes 2022",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-15",
+    "citation": "Li 2023",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "3"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-16",
+    "citation": "Song 2023",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-17",
+    "citation": "Taeidi 2023",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-18",
+    "citation": "Ruikun Li 2024",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-19",
+    "citation": "Vasilache 2024",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-20",
+    "citation": "Sufriyana 2024",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "2"
+     }
+    ]
+   }
+  ],
+  "sensitivity": [
+   {
+    "manuscript_id": "zamagni-01",
+    "citation": "Gurgen 1997",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "2"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-02",
+    "citation": "Li 2016",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-03",
+    "citation": "Kuhle 2018",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "3"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-04",
+    "citation": "Signorini 2020",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12g",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-05",
+    "citation": "Crockart 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "2"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-06",
+    "citation": "Nguyen-Van 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "23a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "3"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-07",
+    "citation": "Odendaal 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "5b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "2"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-08",
+    "citation": "Pini 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-09",
+    "citation": "Saw 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-10",
+    "citation": "Tao 2021",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "not_reported",
+      "likert": "1"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-11",
+    "citation": "Aslam 2022",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-12",
+    "citation": "Deval 2022",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "9b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "not_reported",
+      "likert": "1"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-13",
+    "citation": "Dieste-Perez 2022",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "3"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-14",
+    "citation": "Gomez-Jemes 2022",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-15",
+    "citation": "Li 2023",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "3"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-16",
+    "citation": "Song 2023",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-17",
+    "citation": "Taeidi 2023",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-18",
+    "citation": "Ruikun Li 2024",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-19",
+    "citation": "Vasilache 2024",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "23a",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "26",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "reported",
+      "likert": "4"
+     }
+    ]
+   },
+   {
+    "manuscript_id": "zamagni-20",
+    "citation": "Sufriyana 2024",
+    "spec_version": "tripod-ai-0.1.0",
+    "study_type": "development",
+    "coder": "zamagni-2026-consensus",
+    "items": [
+     {
+      "id": "5a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "5b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "6a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "6c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "7",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "8a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "8b",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "8c",
+      "verdict": "not_applicable",
+      "likert": "-"
+     },
+     {
+      "id": "9a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "9b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "9c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "10",
+      "verdict": "partial",
+      "likert": "2"
+     },
+     {
+      "id": "11",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12b",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12c",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "12d",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12e",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "12f",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "12g",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "13",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "14",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "15",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "16",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "20a",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "20b",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "20c",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "21",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "22",
+      "verdict": "reported",
+      "likert": "4"
+     },
+     {
+      "id": "23a",
+      "verdict": "reported",
+      "likert": "3"
+     },
+     {
+      "id": "23b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "24",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "25",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "26",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27a",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27b",
+      "verdict": "not_reported",
+      "likert": "1"
+     },
+     {
+      "id": "27c",
+      "verdict": "partial",
+      "likert": "2"
+     }
+    ]
+   }
+  ]
+ }
+}

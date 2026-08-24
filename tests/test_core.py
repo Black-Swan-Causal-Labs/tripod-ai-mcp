@@ -896,3 +896,81 @@ def test_pipe_prefix_does_not_promote_arbitrary_prose():
     )
     headings = [s.heading for s in sm.sections]
     assert "2.4   |   Statistical Analysis" not in headings
+
+
+# ---------------------------------------------------------------- gold fixture
+
+GOLD = Path(__file__).parent / "gold" / "zamagni-2026-table3.json"
+
+
+def test_gold_fixture_is_wellformed_and_maps_onto_the_spec():
+    """The Zamagni Table 3 gold standard: 20 papers x 38 leaves, Likert 1-4.
+
+    Guards the fixture against the two ways it could silently rot: a leaf id
+    that no longer exists in the spec, and a verdict outside the vocabulary.
+    Neither would fail loudly at validation time — they would just quietly
+    shrink the comparison.
+    """
+    import json
+    from tripod_ai_mcp.spec import VERDICTS
+    gold = json.loads(GOLD.read_text())
+    spec_ids = {i["id"] for i in load_spec()["items"]}
+
+    assert gold["source"]["n_papers"] == 20
+    assert gold["source"]["n_cells"] == 760
+    # every coded leaf still exists in the spec
+    assert set(gold["leaf_order"]) <= spec_ids
+    # the review coded methods/results/discussion only, so it is a strict subset
+    assert len(gold["leaf_order"]) == 38 < len(spec_ids)
+
+    for variant in ("primary", "sensitivity"):
+        codings = gold["codings"][variant]
+        assert len(codings) == 20
+        for c in codings:
+            assert len(c["items"]) == 38
+            assert {i["id"] for i in c["items"]} == set(gold["leaf_order"])
+            assert all(i["verdict"] in VERDICTS for i in c["items"])
+
+    # A leaf the review scored not_applicable for every paper must be a leaf
+    # this spec CAN mark not_applicable, or the collapse produces an illegal
+    # verdict that finalize_assessment would reject.
+    by_id = {i["id"]: i for i in load_spec()["items"]}
+    na_leaves = {i["id"] for c in gold["codings"]["primary"] for i in c["items"]
+                 if i["verdict"] == "not_applicable"}
+    for lid in na_leaves:
+        assert by_id[lid]["applicability"] == "conditional", lid
+
+
+def test_gold_floor_leaves_are_flagged_for_ac1():
+    """Eight leaves are constant at the floor, so kappa is undefined for them.
+
+    If this set changes, the caveat text in the fixture and the AC1 guidance in
+    STATUS.md are both stale.
+    """
+    import json
+    gold = json.loads(GOLD.read_text())
+    assert set(gold["floor_leaves"]) == {"12d", "14", "16", "20c", "23b", "24",
+                                         "27a", "27b"}
+    for lid in gold["floor_leaves"]:
+        verdicts = {i["verdict"] for c in gold["codings"]["primary"]
+                    for i in c["items"] if i["id"] == lid}
+        assert verdicts == {"not_reported"}, (lid, verdicts)
+
+
+def test_gold_feeds_the_validation_harness():
+    """The fixture is shaped so validate_against_gold consumes it directly."""
+    import json
+    from tripod_ai_mcp.validate import compare
+    gold = json.loads(GOLD.read_text())
+    human = gold["codings"]["primary"][:3]
+    # A synthetic "instrument" that agrees everywhere: agreement must be perfect,
+    # which proves the shapes line up and the comparison actually ran.
+    instrument = [
+        {"manuscript_id": c["manuscript_id"], "spec_version": c["spec_version"],
+         "items": [{"id": i["id"], "verdict": i["verdict"], "evidence": []}
+                   for i in c["items"]]}
+        for c in human
+    ]
+    res = compare(instrument, human)
+    assert res["n_disagreements"] == 0
+    assert res["pooled_raw_agreement"] == 1.0
