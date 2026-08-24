@@ -14,6 +14,29 @@ it are TRIPOD+AI's own.
 
 ---
 
+## 2026-08-24 · OPEN: is applicability a property of the STUDY or of the MANUSCRIPT?
+Surfaced by validation run 1 and not yet settled. Crockart 2021 and Odendaal 2021
+analyse the SAME Safe Passage Study data, but leaf 12d (cluster heterogeneity)
+was scored `not_applicable` for Crockart, which names Cape Town, and
+`not_reported` for Odendaal, which never states a site. Same data, different
+verdict.
+
+That is the encoded rule working as written - `not_applicable` only when the
+data are DEMONSTRABLY unclustered - but it makes applicability depend on what the
+paper happens to say rather than on what is true of the study.
+
+**Provisional position, to be confirmed: the MANUSCRIPT is the right locus.** The
+instrument measures reporting, and a paper that never says where its data came
+from should not be credited with a single-site design no reader can verify. The
+alternative - judging applicability from the world - would require the assessor
+to import knowledge the manuscript does not contain, which is exactly what this
+instrument is built not to do.
+
+**Status: OPEN.** If confirmed, say so explicitly in the `applicability_rule`
+text of every conditional leaf, because the same question governs 8b, 9c, 12d,
+13 and 23b. Until then, expect the occasional pair of companion papers to score
+differently on these leaves, and treat that as informative rather than as a bug.
+
 ## 2026-08-24 · Structured abstracts were destroying the section map
 The worst ingestion bug found so far, and it took a real paper to expose it.
 A structured abstract prints its own **Background / Methods / Results**

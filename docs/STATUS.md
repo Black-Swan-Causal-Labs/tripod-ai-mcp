@@ -82,6 +82,65 @@ reportable.
    the appendix is not in the local PDF) and check calibration against it: PPI
    0%, sample size 4%, data preparation 5%, fairness 6%, model output 95%.
 
+## Agreed next steps (chosen 2026-08-24, for a fresh session)
+
+Three tracks, in the order they were agreed. All three are independent of each
+other; the second is two minutes and unblocks day-to-day use.
+
+### 1. Kuijten calibration check, then adjudicate leaves 11 and 5a
+Fetch Kuijten et al. Appendix C Table 1 (per-item completeness across 93
+studies; the paper is CC BY, the appendix is not in the local PDF). Compare
+against the rates this instrument produced on the 9-paper corpus. This tests
+something the Zamagni comparison structurally cannot: whether the RATES are
+right at scale. Two targets already match (PPI 0%, sample size 0% vs their 4%);
+the appendix gives all 27 items instead of the five section-level figures in
+Table 2.
+
+Then adjudicate `11` (missing data) and `5a` (data sources) against the source
+papers. These are the only two low-AC1 leaves that look like genuine noise:
+`11` disagrees in BOTH directions, the signature of an inconsistent rule rather
+than a systematic offset, and `5a` is the one leaf where the instrument is
+consistently MORE lenient than the reviewers (5/5). Do not touch `25`, `27c`,
+`10` or `20a` - see the judgement call below.
+
+### 2. Register the server locally
+It is not in `~/.claude.json` yet, so it cannot be used outside the scripts in
+`../zamagni-corpus/`. Add:
+
+```json
+"tripod-ai-checklist": {
+  "command": "/Users/jddmacbook/Desktop/Testing Folder for AI/TRIPOD Reporting Checklist/tripod-ai-mcp/.venv/bin/python",
+  "args": ["-m", "tripod_ai_mcp.server"]
+}
+```
+
+### 3. Second independent scorer
+Everything in validation run 1 is ONE scorer, so nothing in it separates
+instrument error from scorer error. Fan out subagents to re-score the 9 papers
+blind against the same scaffold, then compare to `../zamagni-corpus/assessments/`.
+The fan-out skill in `.claude/skills/tripod-ai-checklist-fanout/` has the
+batching. Pin the model explicitly - the render can only name what scored if you
+do.
+
+## THE JUDGEMENT CALL TO PRESERVE
+
+Of the six leaves with AC1 < 0.35, **four are definitional differences that must
+be kept, not tuned away**:
+
+- `25` - the instrument requires the fairness element that TRIPOD+AI item 25
+  explicitly names ("including issues of fairness"); the review's Likert scale
+  did not ask for it. The instrument is right and the gold standard is looser.
+- `27c` - single-element BINARY leaf, so `partial` is unreachable; the review
+  used middle grades. Structural, not judgement.
+- `10` - sits exactly on the Likert-2 collapse boundary; agrees under the
+  stricter collapse. A mapping artifact.
+- `20a` - the instrument demands counts with AND without the outcome; the review
+  credited a flow description alone.
+
+Tuning the instrument to match a gold standard it deliberately disagrees with
+would be fitting the referee rather than the guideline. Record disagreement;
+do not chase it.
+
 ## Then
 
 - Publish (GitHub → PyPI → MCP registry), following the `target-mcp` launch
@@ -104,3 +163,14 @@ reportable.
   (`characteristics_table_detected`, `study_type`,
   `off_section_evidence_leaves`). If a field you know is set does not arrive,
   look there first.
+- **Evidence quotes die on curly punctuation.** Scoring the corpus, the single
+  most common submission failure was a quote copied with a straight apostrophe
+  or hyphen where the source has a curly one, an en-dash, or a diaeresis
+  (`Hadlock's`, `under-sampled -- using`, `naive Bayes`). The pre-flight check in
+  `../zamagni-corpus/score_paper.py` catches these before a wasted submit; keep
+  using it, and prefer quote fragments with no punctuation at all.
+- **PDF-extracted text can be space-starved.** Li 2023 came out of pypdf with
+  words run together (`AprospectivestudywasconductedintheObstetrics...`). Quotes
+  must match the ingested form, run-together and all. Prefer publisher XML over
+  PDF wherever it exists - 8 of the 9 corpus papers were taken as JATS XML for
+  exactly this reason.
