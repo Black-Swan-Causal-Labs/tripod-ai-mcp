@@ -974,3 +974,60 @@ def test_gold_feeds_the_validation_harness():
     res = compare(instrument, human)
     assert res["n_disagreements"] == 0
     assert res["pooled_raw_agreement"] == 1.0
+
+
+def test_structured_abstract_subheadings_do_not_become_sections():
+    """A structured abstract prints its own Background/Methods/Results.
+
+    Before this was handled, those subheadings claimed the canonical names, the
+    real body headings were discarded as duplicates, and the abstract collapsed
+    to a few characters with the whole body misattributed. Observed on a real
+    BMC paper (Kuhle 2018), where the abstract came out 19 characters long.
+    """
+    # Block sizes match a real structured abstract (~1500 chars total), because
+    # the compactness of the abstract is exactly what makes this hard: its
+    # "Background" sits only a few hundred characters before the real one.
+    doc = ("Predicting something\n\nAbstract\n\nBackground\n" + "ab " * 120 +
+           "\n\nMethods\n" + "am " * 120 + "\n\nResults\n" + "ar " * 120 +
+           "\n\nConclusions\n" + "ac " * 120 +
+           "\n\nBackground\n" + "real intro " * 120 +
+           "\n\nMethods\n" + "real methods " * 200 +
+           "\n\nResults\n" + "real results " * 200 +
+           "\n\nDiscussion\n" + "real discussion " * 120)
+    sm = parse_text(doc, manuscript_id="structured")
+    names = [s.name for s in sm.sections]
+    for required in ("abstract", "introduction", "methods", "results", "discussion"):
+        assert required in names, (required, names)
+    abstract = next(s for s in sm.sections if s.name == "abstract")
+    # the abstract holds its own subheadings, not just the word "Abstract"
+    assert abstract.end - abstract.start > 400
+    assert "real intro" not in sm.full_text[abstract.start:abstract.end]
+    # the real body headings win, not the abstract's copies
+    methods = next(s for s in sm.sections if s.name == "methods")
+    assert "real methods" in sm.full_text[methods.start:methods.end]
+    assert any("Structured-abstract subheadings ignored" in w for w in sm.warnings)
+
+
+def test_last_occurrence_of_a_heading_is_never_dropped():
+    """The recurrence condition is the safeguard: a paper whose only Methods
+    heading falls early must keep it."""
+    doc = ("Title\n\nAbstract\n" + "a " * 60 + "\n\nMethods\n" + "m " * 400 +
+           "\n\nResults\n" + "r " * 400 + "\n\nDiscussion\n" + "d " * 200)
+    sm = parse_text(doc, manuscript_id="short")
+    assert "methods" in [s.name for s in sm.sections]
+
+
+def test_conclusions_heading_maps_to_discussion():
+    """Papers that go Results -> Conclusions with no Discussion heading."""
+    doc = ("Title\n\nAbstract\n" + "a " * 60 + "\n\nMethods\n" + "m " * 400 +
+           "\n\nResults\n" + "r " * 400 + "\n\nConclusions\n" + "c " * 200)
+    sm = parse_text(doc, manuscript_id="concl")
+    disc = next(s for s in sm.sections if s.name == "discussion")
+    assert sm.full_text[disc.start:disc.end].lstrip().startswith("Conclusions")
+
+
+def test_results_and_discussion_compound_heading():
+    doc = ("Title\n\nAbstract\n" + "a " * 60 + "\n\nMethods\n" + "m " * 400 +
+           "\n\nResults and discussion\n" + "rd " * 400)
+    sm = parse_text(doc, manuscript_id="rd")
+    assert "results" in [s.name for s in sm.sections]

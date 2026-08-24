@@ -14,6 +14,39 @@ it are TRIPOD+AI's own.
 
 ---
 
+## 2026-08-24 · Structured abstracts were destroying the section map
+The worst ingestion bug found so far, and it took a real paper to expose it.
+A structured abstract prints its own **Background / Methods / Results**
+subheadings. The section builder kept the FIRST occurrence of each canonical
+name, so those subheadings claimed the names and the real body headings were
+then discarded as duplicates. On Kuhle 2018 (BMC Pregnancy Childbirth) this left
+a **19-character abstract**, mapped the real Introduction and Methods inside
+`results`, and flagged all 13 abstract leaves as off-section because their
+evidence could not resolve inside a 19-character span.
+
+Fix: before dedup, drop a heading as an abstract subheading when BOTH hold - it
+sits within 5000 characters of the Abstract heading, and the same CANONICAL name
+recurs at least 400 characters later. The recurrence condition is the safeguard:
+the last occurrence of a name is never dropped, so a paper whose only Methods
+heading falls early keeps it. Where no literal "Abstract" heading exists the
+journal styles it as front matter, so the dropper anchors at offset 0.
+**Status: done, four regression tests.**
+
+Two consequences unlocked by it:
+- `conclusions?` could finally join the discussion family, closing the item left
+  open earlier today. It is safe now precisely because the dropper keys on
+  canonical name: an abstract's "Conclusions" recurs as the body's "Discussion"
+  (same canonical) and is dropped before dedup. Odendaal 2021 and Tao 2021 both
+  needed this.
+- "Results and discussion" as one heading is now recognised, mapped to
+  `results`. Tao 2021 exposed this: because that compound form was unmatched,
+  the abstract's "Results" had no recurrence, survived, claimed the name, and
+  then the real Background and Methods were rejected as out-of-order. One
+  unmatched heading form cascaded into three missing sections.
+
+All 9 retrieved corpus papers now section completely; before this work, 3 of 9
+lost Methods and 2 lost Discussion.
+
 ## 2026-08-24 · Heading vocabulary: singular "Material and methods" and colon-suffixed compounds
 Found by ingesting the 8 open-access papers of the Zamagni validation corpus: 3
 of 8 lost their Methods section. Two forms were missing from the detector -
@@ -24,10 +57,11 @@ Frontiers house style). Both added; the colon branch caps the tail at 60
 characters so a structured abstract's "Methods:" sentence cannot be promoted to
 a body heading. **Status: done.** 6 of 8 now section completely.
 
-## 2026-08-24 · OPEN: "Conclusions" is not recognised as a discussion-family heading
+## 2026-08-24 · CLOSED (same day): "Conclusions" as a discussion-family heading
 Odendaal 2021 and Tao 2021 print no Discussion heading at all - they go
 Results -> Conclusion(s). Their discussion leaves (25, 26, 27a-c) therefore
-resolve to `other`. **Status: NOT FIXED, deliberately deferred.** The naive fix
+resolved to `other`. **Status: FIXED later the same day**, once the
+structured-abstract dropper made it safe - see the entry above. The naive fix
 (add `conclusions?` to the discussion pattern) is unsafe: "Conclusions" is also
 a structured-abstract subheading, and both of these papers carry one, so the
 pattern would split the abstract at the wrong offset. Doing it properly means

@@ -59,8 +59,18 @@ _HEADING_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     # "Methods:" in a structured abstract does not become a body heading.
     ("methods", re.compile(rf"^\s*{_NUM_PREFIX}(methods?|materials? and methods|methods and materials?|patients and methods|participants and methods|subjects and methods|study design and methods)\s*$", re.IGNORECASE)),
     ("methods", re.compile(rf"^\s*{_NUM_PREFIX}(methods?|materials?)\s*:\s*\S[^\n]{{0,60}}$", re.IGNORECASE)),
-    ("results", re.compile(rf"^\s*{_NUM_PREFIX}results?\s*$", re.IGNORECASE)),
-    ("discussion", re.compile(rf"^\s*{_NUM_PREFIX}(discussion|comment)\s*$", re.IGNORECASE)),
+    # "Results and discussion" as a single heading is common in technical
+    # journals. Mapped to `results`: it opens the results, and the alternative
+    # (mapping it to discussion) would leave the results unlocatable. Discussion
+    # leaves in such a paper resolve to `results`, which is where their evidence
+    # genuinely sits.
+    ("results", re.compile(rf"^\s*{_NUM_PREFIX}(results?|results? and discussions?)\s*$", re.IGNORECASE)),
+    # `conclusions?` joins the discussion family. This is only safe because the
+    # structured-abstract dropper above keys on CANONICAL name: an abstract's
+    # "Conclusions" subheading recurs as the body's "Discussion" (same canonical)
+    # and is therefore dropped before dedup. Without that dropper this pattern
+    # would split the abstract at its own Conclusions subheading.
+    ("discussion", re.compile(rf"^\s*{_NUM_PREFIX}(discussion|comment|conclusions?)\s*$", re.IGNORECASE)),
     ("other", re.compile(rf"^\s*{_NUM_PREFIX}(references|acknowledg(e)?ments?|funding|declarations|supplementary (material|information))\s*$", re.IGNORECASE)),
 ]
 
@@ -226,6 +236,16 @@ _FLOW_DIAGRAM_RE = re.compile(
 #   none_exists   — the article is known to have no supplement
 #   not_retrieved — a supplement may exist but was not obtained
 #   not_checked   — single-document parse; supplement availability unknown
+# How far past an "Abstract" heading a structured abstract's own subheadings can
+# plausibly run. The span cap is the primary guard; the recurrence gap only
+# stops two near-adjacent copies of one heading (a running-header artifact) from
+# being read as an abstract subheading plus its body counterpart. Keep the gap
+# SMALL: a compact structured abstract can put its "Background" only a few
+# hundred characters before the real one, and a large gap would miss exactly
+# those papers.
+_STRUCTURED_ABSTRACT_SPAN = 5000
+_MIN_RECURRENCE_GAP = 400
+
 SUPPLEMENT_STATES = ("retrieved", "user_provided", "none_exists", "not_retrieved", "not_checked")
 
 
@@ -566,6 +586,44 @@ def _build_map(full_text: str, source: str, manuscript_id: str, n_pages: int | N
                     boundaries.append((offset, canonical, repaired))
                     break
         offset += len(line) + 1
+
+    # A STRUCTURED ABSTRACT prints its own Background / Methods / Results
+    # subheadings. Because the dedup below keeps the FIRST occurrence of each
+    # name, those subheadings would claim the canonical names and the real body
+    # headings would then be discarded as duplicates — collapsing the abstract
+    # to a few characters and misattributing the entire body. Observed on
+    # Kuhle 2018 (BMC Pregnancy Childbirth), where it left a 19-character
+    # abstract and mapped the real Introduction and Methods inside "results".
+    #
+    # Drop a heading as an abstract subheading only when BOTH hold: it sits
+    # within `_STRUCTURED_ABSTRACT_SPAN` of a detected Abstract heading, and the
+    # same canonical name occurs again, well after it. The recurrence condition
+    # is the real safeguard — the LAST occurrence of a name is never dropped, so
+    # a paper whose only Methods heading falls early keeps it.
+    abstract_off = next((off for off, c, _ in boundaries if c == "abstract"), None)
+    if abstract_off is None and boundaries:
+        # No literal "Abstract" heading: the journal styles it as front matter,
+        # so the abstract begins at the top of the document.
+        abstract_off = 0
+    if abstract_off is not None:
+        later = {}
+        for off, canonical, _ in boundaries:
+            later.setdefault(canonical, []).append(off)
+        dropped = []
+        kept = []
+        for off, canonical, heading in boundaries:
+            recurs = any(o > off + _MIN_RECURRENCE_GAP for o in later[canonical])
+            in_abstract = abstract_off <= off < abstract_off + _STRUCTURED_ABSTRACT_SPAN
+            if canonical != "abstract" and in_abstract and recurs:
+                dropped.append(heading)
+            else:
+                kept.append((off, canonical, heading))
+        if dropped:
+            boundaries = kept
+            warnings.append(
+                "Structured-abstract subheadings ignored as section boundaries: "
+                + ", ".join(sorted(set(dropped)))
+            )
 
     # Keep only the first occurrence of each canonical section, in document
     # order, and require order to be non-regressing (a "Results" heading
