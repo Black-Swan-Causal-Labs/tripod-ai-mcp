@@ -1,0 +1,52 @@
+TRIPOD+AI Checklist MCP Server
+Copyright 2026 Black Swan Causal Labs
+
+Licensed under the Apache License, Version 2.0 (the "License"); see the LICENSE
+file. You may not use this software except in compliance with the License.
+
+--------------------------------------------------------------------------------
+Third-party / upstream attribution
+--------------------------------------------------------------------------------
+
+This software operationalizes the TRIPOD+AI reporting guideline:
+
+    Collins GS, Moons KGM, Dhiman P, Riley RD, Beam AL, Van Calster B, et al.
+    TRIPOD+AI statement: updated guidance for reporting clinical prediction
+    models that use regression or machine learning methods.
+    BMJ 2024;385:e078378. doi:10.1136/bmj-2023-078378
+
+and draws its per-item required-element decomposition from that statement's
+supplementary "TRIPOD+AI Expanded Checklist (Explanation & Elaboration Light)",
+version 7-February-2024.
+
+The encoded specification (tripod_ai_mcp/specs/*.yaml) re-expresses the *intent*
+of each checklist item, and the *requirements* enumerated in the expanded
+checklist, in its own wording. It does not reproduce the published checklist
+text and is not a substitute for it. See https://www.tripod-statement.org/ for
+the authoritative wording.
+
+Unlike the sibling target-mcp server, this server does NOT reproduce any
+published checklist wording verbatim. The OFFICIAL_TEXT mapping in
+tripod_ai_mcp/render.py is deliberately empty and the render falls back to the
+specification's own re-worded item labels, because no explicit redistribution
+licence for the TRIPOD+AI checklist could be verified at the time of writing.
+Should such a licence be confirmed, populating that mapping would bring
+third-party wording into this distribution, and this NOTICE and the LICENSE
+statement in render.py must be updated accordingly at that time.
+
+No TRIPOD or TRIPOD+AI logo, banner, or other trademark is bundled with this
+software. The .docx writer's `logo` parameter is retained for interface
+compatibility with the sibling servers and is always a no-op.
+
+The two systematic reviews used as reference gold standards are cited in the
+documentation and are not redistributed here:
+
+    Zamagni G, Fregona C, Barbieri M, et al. Assessing adherence to TRIPOD+AI
+    guidelines in machine learning models for predicting small for gestational
+    age and fetal growth restriction: a systematic review.
+    Am J Obstet Gynecol MFM 2026;8:101862.
+
+    Kuijten RH, de Groot TM, van Weezenbeek MA, et al. Incomplete reporting
+    persists in orthopedic machine learning models: a systematic review of
+    TRIPOD and TRIPOD+AI reporting completeness.
+    J Clin Epidemiol 2026;199:112438. (CC BY)

@@ -1,0 +1,898 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from tripod_ai_mcp.spec import load_spec, SpecError
+from tripod_ai_mcp.ingest import parse_text, parse_pdf, build_bundle
+from tripod_ai_mcp.assess import build_judge_request, finalize_assessment, VerdictValidationError
+
+REPO_PARENT = Path(__file__).resolve().parents[2]
+BMJ_PDF = REPO_PARENT / "TRIPOD-Abstract_AI_Paper.pdf"
+
+FAKE_PAPER = """Machine learning prediction of 30-day mortality after hip fracture surgery
+
+Abstract
+We developed a model to predict 30-day mortality after hip fracture surgery in
+older adults. The area under the curve was 0.82 (95% CI 0.79 to 0.85) in the
+held-out test set.
+
+Introduction
+Existing risk scores perform poorly in this population and none has been
+evaluated prospectively.
+
+Methods
+Patients aged 65 years or older undergoing surgery for hip fracture were
+eligible. Data were collected between January 2015 and December 2020, with
+follow-up to 30 days after surgery. The outcome was all-cause mortality within
+30 days of surgery, ascertained from the national death register. We fitted a
+gradient boosting model with hyperparameters tuned by five-fold
+cross-validation. Missing predictor values were imputed by chained equations
+separately within the training and test partitions.
+
+Results
+Of 8400 patients assessed, 7200 were eligible and 640 died within 30 days.
+The area under the curve was 0.82 (95% CI 0.79 to 0.85).
+
+Discussion
+The model discriminates well but requires external evaluation before use.
+"""
+
+# Leaf ids used by the synthetic verdict fixtures below, chosen because the
+# fake paper above contains a quotable span for each.
+Q_LEAF = "5b"          # dates of participant data (methods)
+Q_LEAF_OUTCOME = "8a"  # outcome definition (methods)
+Q_LEAF_PERF = "23a"    # performance estimates (results)
+Q_LEAF_MODEL = "12c"   # model building (methods)
+Q_LEAF_MISSING = "11"  # missing data (methods)
+ALWAYS_LEAF = "14"     # fairness — always applicable, so never legally N/A
+
+
+def test_spec_loads_and_counts():
+    spec = load_spec()
+    assert len(spec["items"]) == 64
+    assert {i["item_no"] for i in spec["items"]} == set(range(1, 28))
+    # Item 2 is expanded into the 13 TRIPOD+AI for Abstracts leaves.
+    assert len([i for i in spec["items"] if i["item_no"] == 2]) == 13
+    # pairing symmetry is enforced at load; check one pair explicitly
+    by_id = {i["id"]: i for i in spec["items"]}
+    assert by_id["12e"]["paired_with"] == ["23a"]
+    assert by_id["23a"]["paired_with"] == ["12e"]
+    # every leaf carries at least one required element, and core elements never
+    # carry a trigger (both enforced at load)
+    assert all(i["required_elements"] for i in spec["items"])
+
+
+def test_study_type_sets_the_denominator():
+    from tripod_ai_mcp.spec import leaves_for_study_type
+    spec = load_spec()
+    dev = leaves_for_study_type(spec, "development")
+    ev = leaves_for_study_type(spec, "evaluation")
+    both = leaves_for_study_type(spec, "both")
+    assert (len(dev), len(ev), len(both)) == (60, 54, 64)
+    # D-only leaves are absent from an evaluation study and vice versa
+    assert "22" in dev and "22" not in ev      # model specification: D
+    assert "24" in ev and "24" not in dev      # model updating results: E
+    assert set(dev) | set(ev) == set(both)
+    with pytest.raises(SpecError):
+        leaves_for_study_type(spec, "descriptive")
+
+
+def test_verdict_derives_from_the_element_grid():
+    from tripod_ai_mcp.assess import derive_verdict
+    assert derive_verdict(["present", "present"]) == "reported"
+    assert derive_verdict(["present", "absent"]) == "partial"
+    assert derive_verdict(["absent", "absent"]) == "not_reported"
+    # a conditional element whose trigger does not hold drops out entirely
+    assert derive_verdict(["present", "not_triggered"]) == "reported"
+    assert derive_verdict(["absent", "not_triggered"]) == "not_reported"
+    # nothing triggered at all means the leaf did not apply
+    assert derive_verdict(["not_triggered", "not_triggered"]) == "not_applicable"
+
+
+def test_unknown_version_raises():
+    with pytest.raises(SpecError):
+        load_spec("tripod-ai-9.9.9")
+
+
+def test_parse_text_sections_and_locate():
+    sm = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    names = [s.name for s in sm.sections]
+    for required in ("abstract", "introduction", "methods", "results", "discussion"):
+        assert required in names
+    span = sm.locate("The outcome was all-cause mortality within 30 days of surgery")
+    assert span is not None
+    assert sm.section_at(span[0]) == "methods"
+    # whitespace-insensitive matching across the collapsed form
+    assert sm.locate("gradient boosting   model\nwith hyperparameters") is not None
+    assert sm.locate("this text does not exist anywhere") is None
+
+
+@pytest.mark.skipif(not BMJ_PDF.exists(), reason="reference PDF not present")
+def test_parse_real_pdf():
+    sm = parse_pdf(BMJ_PDF)
+    assert sm.n_pages == 14
+    assert "abstract" in {s.name for s in sm.sections}
+    # A verbatim span from the TRIPOD+AI statement survives extraction and
+    # resolves, which is what evidence quoting depends on.
+    assert sm.locate("prediction model studies") is not None
+
+
+def _grid(lid, status, spec=None):
+    """An element grid for one leaf with every element set to `status`.
+
+    Core elements can never be not_triggered, so a caller asking for that gets
+    `absent` on the core ones - which is what a not_reported verdict needs.
+    """
+    spec = spec or load_spec()
+    leaf = next(i for i in spec["items"] if i["id"] == lid)
+    out = []
+    for e in leaf["required_elements"]:
+        st = status
+        if st == "not_triggered" and e["kind"] == "core":
+            st = "absent"
+        out.append({"id": e["id"], "status": st})
+    return out
+
+
+def _full_verdicts(request, sm):
+    """Synthetic verdict set: a handful of leaves reported with real quotes,
+    everything else not_reported. Verdicts are consistent with their element
+    grids, because finalize_assessment rejects any that are not."""
+    quote_by_leaf = {
+        Q_LEAF: "Data were collected between January 2015 and December 2020",
+        Q_LEAF_OUTCOME: "The outcome was all-cause mortality within\n30 days of surgery",
+        Q_LEAF_PERF: "The area under the curve was 0.82 (95% CI 0.79 to 0.85)",
+        Q_LEAF_MODEL: "We fitted a\ngradient boosting model with hyperparameters tuned",
+        Q_LEAF_MISSING: "Missing predictor values were imputed by chained equations",
+    }
+    spec = load_spec(request["spec_version"])
+    items = []
+    for lid in request["leaf_ids"]:
+        if lid in quote_by_leaf:
+            items.append({"id": lid, "verdict": "reported",
+                          "elements": _grid(lid, "present", spec),
+                          "confidence": 0.9, "rationale": "stated",
+                          "evidence_quotes": [quote_by_leaf[lid]]})
+        else:
+            items.append({"id": lid, "verdict": "not_reported",
+                          "elements": _grid(lid, "absent", spec),
+                          "confidence": 0.8, "rationale": "absent"})
+    return items
+
+
+def test_finalize_resolves_evidence_and_rolls_up():
+    sm = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    request = build_judge_request(sm, "development")
+    assert len(request["leaf_ids"]) == 60
+    # the four E-only leaves are excluded by study type, not by verdict
+    assert {e["id"] for e in request["excluded_leaves"]} == {"12f", "12g", "20c", "24"}
+    result = finalize_assessment(sm, _full_verdicts(request, sm), request, mode="judge")
+    assert result["full_text_available"] is True
+    assert result["unresolved_evidence_leaves"] == []
+    ev = next(i for i in result["items"] if i["id"] == Q_LEAF)["evidence"][0]
+    assert ev["resolved"] and ev["section"] == "methods"
+    # section rollups tally verdicts per section
+    assert result["section_rollups"]["methods"]["reported"] >= 1
+
+
+def test_evidence_required_for_reported():
+    sm = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    request = build_judge_request(sm, "development")
+    verdicts = _full_verdicts(request, sm)
+    verdicts[0]["verdict"] = "reported"
+    verdicts[0].pop("evidence_quotes", None)
+    with pytest.raises(VerdictValidationError):
+        finalize_assessment(sm, verdicts, request, mode="judge")
+
+
+def test_not_applicable_only_on_conditional_leaves():
+    sm = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    request = build_judge_request(sm, "development")
+    verdicts = _full_verdicts(request, sm)
+    for v in verdicts:
+        if v["id"] == ALWAYS_LEAF:  # always-applicable leaf
+            v["verdict"] = "not_applicable"
+    with pytest.raises(VerdictValidationError):
+        finalize_assessment(sm, verdicts, request, mode="judge")
+
+
+def test_coverage_mismatch_raises():
+    sm = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    request = build_judge_request(sm, "development")
+    with pytest.raises(VerdictValidationError):
+        finalize_assessment(sm, _full_verdicts(request, sm)[:-1], request, mode="judge")
+
+
+def test_abstract_only_gating():
+    abstract_only = FAKE_PAPER.split("Introduction")[0]
+    sm = parse_text(abstract_only, manuscript_id="fake-abs")
+    request = build_judge_request(sm, "development")
+    # Abstract-supportable leaves: the title plus the 13 abstract leaves.
+    assert set(request["leaf_ids"]) == {"1"} | {f"2.{i}" for i in range(1, 14)}
+    # 64 leaves minus the 14 abstract-supportable ones still in scope
+    assert len(request["excluded_leaves"]) == 50
+    items = [{"id": lid, "verdict": "not_reported", "elements": _grid(lid, "absent"),
+              "confidence": 0.7, "rationale": "x"}
+             for lid in request["leaf_ids"]]
+    result = finalize_assessment(sm, items, request, mode="judge")
+    assert result["full_text_available"] is False
+    # the 36 non-abstract leaves are excluded, not scored
+    assert len(result["excluded_leaves"]) == 50
+
+
+def test_build_bundle_source_tagging_and_resolution():
+    main = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    suppl_text = ("Supplementary Table S1. Full predictor definitions.\n"
+                  "Serum albumin, g/L, measured on the morning of admission.\n"
+                  "Charlson comorbidity index, computed from ICD-10 codes.")
+    bundle = build_bundle(main, [("suppl.pdf", suppl_text, 2)], supplement_status="user_provided")
+
+    assert bundle.supplement_status == "user_provided"
+    assert any(s.source == "supplement:suppl.pdf" for s in bundle.sections)
+    assert {d["kind"] for d in bundle.documents} == {"main", "supplement"}
+    # a quote unique to the supplement resolves and is tagged to its source
+    span = bundle.locate("Serum albumin, g/L, measured on the morning of admission")
+    assert span is not None
+    assert bundle.source_at(span[0]) == "supplement:suppl.pdf"
+    # a quote from the main text still resolves and is tagged main
+    mspan = bundle.locate("Missing predictor values were imputed")
+    assert mspan is not None and bundle.source_at(mspan[0]) == "main"
+
+
+def test_supplement_supplies_leaf_and_source_tagged_evidence():
+    # Main text defines the outcome loosely; the supplement supplies the full
+    # definition, which is where TRIPOD+AI expects long definitions to live.
+    main = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    suppl = ("Outcome definition: death from any cause within 30 days of the "
+             "index operation, ascertained by linkage to the national death register.")
+    bundle = build_bundle(main, [("s1.pdf", suppl, 1)], supplement_status="user_provided")
+    request = build_judge_request(bundle, "development")
+    verdicts = []
+    for lid in request["leaf_ids"]:
+        if lid == Q_LEAF_OUTCOME:
+            verdicts.append({"id": lid, "verdict": "reported",
+                             "elements": _grid(lid, "present"),
+                             "confidence": 0.9,
+                             "rationale": "outcome fully defined in supplement",
+                             "evidence_quotes": [
+                                 "death from any cause within 30 days of the "
+                                 "index operation"]})
+        else:
+            verdicts.append({"id": lid, "verdict": "reported",
+                             "elements": _grid(lid, "present"), "confidence": 0.8,
+                             "rationale": "x", "evidence_quotes": ["effect of initiating drug A versus drug B"]})
+    result = finalize_assessment(bundle, verdicts, request, mode="scaffold")
+    ev = next(i for i in result["items"] if i["id"] == Q_LEAF_OUTCOME)["evidence"][0]
+    assert ev["resolved"] and ev["source_document"] == "supplement:s1.pdf"
+    assert result["supplement_status"] == "user_provided"
+
+
+def test_aggregate_corpus():
+    from tripod_ai_mcp.corpus import aggregate_corpus
+    sm = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    request = build_judge_request(sm, "development")
+    # paper A: 6g reported; paper B: 6g not_reported
+    a = finalize_assessment(sm, _full_verdicts(request, sm), request, mode="judge")
+    a["manuscript_id"] = "A"
+    vb = _full_verdicts(request, sm)
+    for v in vb:
+        if v["id"] == Q_LEAF_MODEL:
+            v["verdict"] = "not_reported"
+            v["elements"] = _grid(Q_LEAF_MODEL, "absent")
+            v.pop("evidence_quotes", None)
+    b = finalize_assessment(sm, vb, request, mode="judge")
+    b["manuscript_id"] = "B"
+    for x in (a, b):
+        x["supplement_status"] = "none_exists"
+    summ = aggregate_corpus([a, b])
+    assert summ["n_papers"] == 2
+    g_leaf = next(r for r in summ["per_leaf"] if r["id"] == Q_LEAF_MODEL)
+    assert g_leaf["reported"] == 1 and g_leaf["not_reported"] == 1
+    assert g_leaf["reported_rate"] == 0.5
+    assert summ["coverage"]["evidence_resolution_rate"] == 1.0
+
+
+def test_validation_harness():
+    from tripod_ai_mcp.validate import build_coding_sheet, compare
+    sm = parse_text(FAKE_PAPER, manuscript_id="P1")
+    request = build_judge_request(sm, "development")
+    instr = finalize_assessment(sm, _full_verdicts(request, sm), request, mode="judge")
+    instr["manuscript_id"] = "P1"
+
+    # blind coding sheet: no instrument verdicts leaked, one row per scored leaf
+    sheet = build_coding_sheet([instr], blind=True)
+    assert len(sheet) == 1 and sheet[0]["manuscript_id"] == "P1"
+    assert all("_instrument_verdict" not in r for r in sheet[0]["items"])
+    assert {r["id"] for r in sheet[0]["items"]} == set(request["leaf_ids"])
+
+    # a human coding that agrees on everything except 6f (human: partial)
+    human_items = []
+    for i in instr["items"]:
+        v = i["verdict"]
+        if i["id"] == Q_LEAF_OUTCOME:
+            v = "partial"
+        human_items.append({"id": i["id"], "verdict": v, "note": "coded"})
+    human = {"manuscript_id": "P1", "spec_version": instr["spec_version"], "items": human_items}
+
+    result = compare([instr], [human])
+    assert result["n_papers"] == 1
+    assert result["n_disagreements"] == 1
+    d = result["disagreements"][0]
+    assert d["id"] == Q_LEAF_OUTCOME and d["instrument_verdict"] == "reported" and d["human_verdict"] == "partial"
+    # disagreement carries the instrument's evidence span for adjudication
+    assert d["instrument_evidence"] and d["instrument_evidence"][0]["resolved"]
+    # 6f leaf: instrument=reported, human=partial -> a false positive for "reported"
+    row_qo = next(r for r in result["per_leaf"] if r["id"] == Q_LEAF_OUTCOME)
+    assert row_qo["binary_reported"]["fp"] == 1
+    assert row_qo["raw_agreement"] == 0.0
+    # a leaf both coded 'reported' shows perfect agreement
+    row_q = next(r for r in result["per_leaf"] if r["id"] == Q_LEAF)
+    assert row_q["raw_agreement"] == 1.0
+
+
+def test_render_checklist_enriched():
+    from tripod_ai_mcp.render import render_checklist, OFFICIAL_TEXT
+    sm = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    request = build_judge_request(sm, "development")
+    result = finalize_assessment(sm, _full_verdicts(request, sm), request, mode="judge")
+
+    report = render_checklist(result)
+    # one row per encoded leaf, in checklist order, all officially worded
+    assert len(report["rows"]) == 64
+    # the render carries the FULL published checklist, marking the four
+    # evaluation-only leaves out of scope rather than omitting them
+    assert [r["id"] for r in report["rows"]] == [i["id"] for i in load_spec()["items"]]
+    assert report["completeness"]["not_in_scope"] == 4
+    assert report["completeness"]["applicable"] == 60
+    # OFFICIAL_TEXT is deliberately empty (unverified redistribution licence),
+    # so every item cell falls back to the spec's own re-worded label
+    assert OFFICIAL_TEXT == {}
+    labels = {i["id"]: i["label"] for i in load_spec()["items"]}
+    assert all(r["official_text"] == labels[r["id"]] for r in report["rows"])
+
+    # a reported leaf carries its resolved location, not "Not reported"
+    row_q = next(r for r in report["rows"] if r["id"] == Q_LEAF)
+    assert row_q["verdict"] == "reported"
+    assert row_q["location"] == "Methods"
+    # a not_reported leaf reads "Not reported"
+    row2 = next(r for r in report["rows"] if r["id"] == "2.1")
+    assert row2["verdict"] == "not_reported" and row2["location"] == "Not reported"
+    # an evaluation-only leaf is present but marked out of scope, not failed
+    row24 = next(r for r in report["rows"] if r["id"] == "24")
+    assert row24["verdict"] == "not_in_scope"
+
+    assert report["completeness"]["reported"] == 5
+    assert "floor" not in report  # the critical floor was removed
+    assert "(TRIPOD+AI) Checklist" in report["markdown"]
+    assert "Black Swan Causal Labs — Completeness Assessment" in report["markdown"]
+    # The "third-party assessment" framing was removed from the report header.
+    # Scope the guard to the header: TRIPOD+AI item 22's own label legitimately
+    # contains "third-party evaluation", so a whole-document check false-positives.
+    header = report["markdown"].split("## ", 1)[0].lower()
+    assert "third-party" not in header
+    assert "Location reported" in report["markdown"]
+
+
+def test_render_checklist_official_view_and_supplement_location():
+    from tripod_ai_mcp.render import render_checklist
+    main = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    suppl = ("Outcome definition: death from any cause within 30 days of the "
+             "index operation, ascertained by register linkage.")
+    bundle = build_bundle(main, [("s1.pdf", suppl, 1)], supplement_status="user_provided")
+    request = build_judge_request(bundle, "development")
+    verdicts = []
+    for lid in request["leaf_ids"]:
+        if lid == Q_LEAF_OUTCOME:
+            verdicts.append({"id": lid, "verdict": "reported",
+                             "elements": _grid(lid, "present"),
+                             "confidence": 0.9,
+                             "rationale": "outcome fully defined in supplement",
+                             "evidence_quotes": [
+                                 "death from any cause within 30 days of the "
+                                 "index operation"]})
+        else:
+            verdicts.append({"id": lid, "verdict": "not_reported",
+                             "elements": _grid(lid, "absent"),
+                             "confidence": 0.8, "rationale": "absent"})
+    result = finalize_assessment(bundle, verdicts, request, mode="scaffold")
+
+    # supplement-sourced evidence surfaces as a Supplement location
+    report = render_checklist(result)
+    row_qo = next(r for r in report["rows"] if r["id"] == Q_LEAF_OUTCOME)
+    assert row_qo["location"] == "Supplement — s1.pdf"
+
+    # official view drops the verdict/evidence columns from the table header
+    official = render_checklist(result, view="official")
+    assert "| Verdict |" not in official["markdown"]
+    assert "Evidence & rationale" not in official["markdown"]
+    assert "| Verdict |" in render_checklist(result)["markdown"]  # present in enriched
+    assert "Location reported" in official["markdown"]
+
+
+def test_path_like_but_missing_raises_not_silently_ingested():
+    from tripod_ai_mcp.ingest import parse_document
+    # a path that doesn't resolve must RAISE, not become a 30-char "manuscript"
+    with pytest.raises(FileNotFoundError):
+        parse_document("other pubs/Nonexistent Paper 2024.pdf")
+    with pytest.raises(FileNotFoundError):
+        parse_document("/absolute/missing/paper.docx")
+    # genuine inline text is still parsed as text, not mistaken for a path
+    sm = parse_document(FAKE_PAPER)
+    assert len(sm.full_text) > 500
+    assert "methods" in {s.name for s in sm.sections}
+
+
+def test_extraction_guards():
+    from tripod_ai_mcp.ingest import (_assert_plausible, ExtractionError,
+                                   _too_sparse, _looks_like_path)
+    # a paged doc that resolves to near-nothing fails loudly
+    with pytest.raises(ExtractionError):
+        _assert_plausible("   ", 12, "scan.pdf")
+    _assert_plausible("x" * 300, 3, "ok.pdf")  # plausible -> no raise
+    _assert_plausible("short but no page count", None, "text")  # non-paged -> no raise
+    assert _too_sparse([""] * 10) is True
+    assert _too_sparse(["word " * 60]) is False
+    assert _looks_like_path("/abs/paper.pdf") and _looks_like_path("folder/p.docx")
+    assert not _looks_like_path("We emulated a target trial of drug A versus B in adults.")
+
+
+def test_space_starved_pdf_triggers_word_boundary_repair(monkeypatch):
+    """Some publisher PDFs position every glyph instead of emitting spaces, so
+    the text layer extracts run-together. Evidence quotes are rendered verbatim
+    from that text, so the repair pass must recover word boundaries — and must
+    leave a normally-spaced extraction untouched."""
+    from tripod_ai_mcp import ingest
+
+    starved = ["Weconductedacomparativeeffectivenessstudyusingtargettrialemulation." * 4]
+    spaced = ["We conducted a comparative effectiveness study using target trial emulation. " * 4]
+
+    assert ingest._space_starved(starved) is True
+    assert ingest._space_starved(spaced) is False
+    assert ingest._space_starved([""]) is False  # empty is not "starved"
+
+    seen = {}
+
+    def fake_plumber(path, **kwargs):
+        seen.update(kwargs)
+        return spaced if kwargs.get("x_tolerance") else starved
+
+    monkeypatch.setattr(ingest, "_pypdf_pages", lambda p: starved)
+    monkeypatch.setattr(ingest, "_pdfplumber_pages", fake_plumber)
+    pages, engine = ingest._extract_pdf(Path("glyph-positioned.pdf"))
+    assert pages == spaced
+    assert engine == ingest._REPAIR_ENGINE
+    assert seen == ingest._REPAIR_KWARGS
+
+    # a well-spaced primary extraction is never re-extracted
+    seen.clear()
+    monkeypatch.setattr(ingest, "_pypdf_pages", lambda p: spaced)
+    pages, engine = ingest._extract_pdf(Path("well-formed.pdf"))
+    assert (pages, engine) == (spaced, "pypdf")
+    assert seen == {}
+
+
+def test_bundle_reports_the_engine_that_read_the_main_text():
+    """A bundled parse must not relabel its extractor: the stamp is provenance,
+    and a supplement merge previously reset it to the module default."""
+    sm = parse_text(FAKE_PAPER, manuscript_id="m")
+    sm.extractor_version = "target-mcp-ingest/9.9.9 (some-engine)"
+    bundled = build_bundle(sm, [("s.pdf", "eTable 1. Codes", 2)], "user_provided")
+    assert bundled.extractor_version == "target-mcp-ingest/9.9.9 (some-engine)"
+
+
+def test_out_of_order_layout_still_fully_assessed():
+    # Methods printed AFTER Discussion (accepted-manuscript proof): the sectioner
+    # drops the out-of-order Methods heading, but a substantial body still unlocks
+    # the full checklist rather than excluding 36 leaves.
+    body = ("Discussion\n" + "We interpret the findings in context. " * 300
+            + "\nMethods\n" + "Eligibility required age over 40 and a diagnosis. " * 40)
+    sm = parse_text("Title line\nAbstract\nWe emulated a target trial.\n" + body,
+                    manuscript_id="ooo")
+    request = build_judge_request(sm, "development")
+    assert len(request["leaf_ids"]) == 60
+    assert all(e["cause"] == "study_type" for e in request["excluded_leaves"])
+
+
+def test_unresolved_quote_carries_actionable_reason():
+    sm = parse_text(FAKE_PAPER, manuscript_id="ur")
+    request = build_judge_request(sm, "development")
+    verds = _full_verdicts(request, sm)
+    for v in verds:
+        if v["id"] == "6a":
+            v["verdict"] = "reported"
+            v["elements"] = _grid("6a", "present")
+            v["evidence_quotes"] = ["this exact phrase appears nowhere in the manuscript"]
+    res = finalize_assessment(sm, verds, request, mode="judge")
+    ev = next(i for i in res["items"] if i["id"] == "6a")["evidence"][0]
+    assert ev["resolved"] is False
+    assert ev.get("reason")  # opaque None replaced by an actionable explanation
+    assert "6a" in res["unresolved_evidence_leaves"]
+
+
+def test_provenance_stamp_binds_to_inputs():
+    from tripod_ai_mcp.render import provenance, render_checklist
+    sm = parse_text(FAKE_PAPER, manuscript_id="prov")
+    request = build_judge_request(sm, "development")
+    res = finalize_assessment(sm, _full_verdicts(request, sm), request, mode="judge")
+    p = provenance(res)
+    assert p["stamp"].startswith("TPD-") and len(p["stamp"]) == 16
+    assert p["text_sha256"] == res["text_sha256"]
+    # stamp changes if the ingested text changes (different manuscript => different sha)
+    sm2 = parse_text(FAKE_PAPER + "\nExtra sentence.", manuscript_id="prov2")
+    r2 = build_judge_request(sm2, "development")
+    res2 = finalize_assessment(sm2, _full_verdicts(r2, sm2), r2, mode="judge")
+    assert provenance(res2)["stamp"] != p["stamp"]
+    # the render carries the stamp in its footer and structured block
+    report = render_checklist(res)
+    assert report["provenance"]["stamp"] == p["stamp"]
+    assert p["stamp"] in report["markdown"]
+
+
+def test_render_html_is_self_contained_and_stamped():
+    from tripod_ai_mcp.render import render_checklist
+    from tripod_ai_mcp.render_html import render_html
+    sm = parse_text(FAKE_PAPER, manuscript_id="html-1")
+    request = build_judge_request(sm, "development")
+    res = finalize_assessment(sm, _full_verdicts(request, sm), request, mode="judge")
+    html = render_html(render_checklist(res))
+    assert html.startswith("<!doctype html>")
+    assert "<style>" in html  # styles are inlined
+    # No FETCHABLE external references (a bare URL in prose text is fine).
+    for attr in ('src="http', "src='http", 'href="http', "href='http",
+                 "url(http", "@import"):
+        assert attr not in html
+    assert "(TRIPOD+AI) Checklist" in html
+    assert "Black Swan Causal Labs — Completeness Assessment" in html
+    # all 39 leaf ids present; provenance stamp embedded
+    for lid in ("1", "2.1", Q_LEAF, Q_LEAF_MISSING, "27c"):
+        assert f'class="col-id">{lid}<' in html
+    assert render_checklist(res)["provenance"]["stamp"] in html
+    assert 'name="tripod-ai-mcp:stamp"' in html
+
+
+def test_characteristics_table_detected_from_delimited_row():
+    from tripod_ai_mcp.ingest import _detect_characteristics_table
+    # A characteristics table reduced to delimited text keeps its row shape even
+    # when the literal word "table" is lost, so the row fallback catches it.
+    piped = "Age, years | 72 (65-81)\nMale sex | 240 (34%)"
+    tabbed = "Diabetes\t180 (25%)"
+    assert _detect_characteristics_table(piped)
+    assert _detect_characteristics_table(tabbed)
+    # An explicit caption is detected on the caption path alone.
+    assert _detect_characteristics_table(
+        "Table 1. Baseline characteristics of the study cohort")
+    # Prose about participants does not false-positive.
+    assert not _detect_characteristics_table(
+        "We described the participants and reported their outcomes.")
+
+
+def test_calibration_and_model_artifact_detection():
+    from tripod_ai_mcp.ingest import parse_text
+    sm = parse_text(
+        "Methods\nWe produced calibration plots and a nomogram.\n"
+        "Results\nCode is at https://github.com/example/repo\n",
+        manuscript_id="d")
+    assert sm.calibration_display_detected
+    assert sm.model_artifact_detected
+    plain = parse_text("Methods\nWe fitted a model.\nResults\nAUC was 0.7.\n",
+                       manuscript_id="e")
+    assert not plain.calibration_display_detected
+    assert not plain.model_artifact_detected
+
+
+def test_prompt_hash_stable():
+    sm = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    r1 = build_judge_request(sm, "development")
+    r2 = build_judge_request(sm, "development")
+    assert r1["prompt_hash"] == r2["prompt_hash"]
+    assert r1["prompt_hash"].startswith("sha256:")
+
+
+def test_citation_from_jats_builds_apa():
+    from tripod_ai_mcp.retrieve import citation_from_jats
+    xml = b"""<article>
+      <front>
+        <journal-meta><journal-title-group>
+          <journal-title>New England Journal of Medicine</journal-title>
+        </journal-title-group></journal-meta>
+        <article-meta>
+          <article-id pub-id-type="doi">10.1056/NEJMoa2115463</article-id>
+          <title-group><article-title>Comparative Effectiveness of BNT162b2 and mRNA-1273 Vaccines.</article-title></title-group>
+          <contrib-group>
+            <contrib contrib-type="author"><name><surname>Dickerman</surname><given-names>Barbra A.</given-names></name></contrib>
+            <contrib contrib-type="author"><name><surname>Gerlovin</surname><given-names>Hanna</given-names></name></contrib>
+            <contrib contrib-type="author"><name><surname>Madenci</surname><given-names>Arin L.</given-names></name></contrib>
+          </contrib-group>
+          <pub-date pub-type="ppub"><year>2022</year></pub-date>
+          <volume>386</volume><issue>2</issue>
+          <fpage>105</fpage><lpage>115</lpage>
+        </article-meta>
+      </front>
+      <body/>
+    </article>"""
+    cite = citation_from_jats(xml)
+    assert cite == ("Dickerman, B. A., Gerlovin, H., & Madenci, A. L. (2022). "
+                    "Comparative Effectiveness of BNT162b2 and mRNA-1273 Vaccines. "
+                    "New England Journal of Medicine, 386(2), 105–115. "
+                    "https://doi.org/10.1056/NEJMoa2115463")
+    # best-effort: garbage in, empty string out (never raises)
+    assert citation_from_jats(b"<not-jats/>") == ""
+    assert citation_from_jats(b"broken <<<") == ""
+
+
+# --- unheaded introduction (journals that print no "Introduction" heading) ---
+
+_BJA_STYLE = """Abstract
+Background: Virtual care is increasingly used for preoperative assessment.
+Methods: We conducted a retrospective observational study using a target trial
+emulation framework.
+Conclusions: The study was inconclusive with respect to major morbidity.
+Keywords : causal inference; epidemiology; preoperative assessment
+Received: 26 January 2026; Accepted: 30 June 2026
+© 2026 The Authors. Published by Elsevier Ltd on behalf of the journal. This is
+an open access article under the CC BY license.
+doi: 10.1016/j.example.2026.06.012
+Editor's key points
+• Virtual consultations became common during the pandemic and studies
+comparing outcomes were lacking.
+• Readers should be cautious in drawing causal inferences from these studies.
+Perioperative care has widespread impacts on the millions of patients who
+undergo surgery annually, their families, and the health care system. More than
+20% of surgical patients experience complications or impaired recovery, and the
+perioperative period can be stressful for families because of healthcare visits,
+testing, and coordination of postoperative care. Therefore, strategies that
+mitigate these burdens are a research priority, and we conducted an
+observational comparative effectiveness study using the target trial emulation
+framework to address it. Surgery also consumes substantial healthcare resources,
+with costs exceeding $US 25 000 per case and complications contributing an
+additional $US 20 000 or more per patient episode. Environmentally, surgical care
+contributes markedly to carbon emissions, and this impact excludes emissions from
+transportation to and from preoperative appointments. Optimising preoperative
+assessment was identified through patient and public partnership as a top ten
+priority in perioperative research, and the variable uptake of virtual care
+created a natural experiment that can be leveraged to evaluate virtual versus
+in-person consultations. Our objectives were to estimate clinical noninferiority
+and to estimate potential population-level reductions in carbon emissions.
+Methods
+We emulated a target trial of virtual versus in-person consultation.
+Results
+Ninety-day morbidity did not differ between groups.
+Discussion
+The study was inconclusive about noninferiority.
+"""
+
+
+def test_unheaded_introduction_is_split_from_abstract():
+    sm = parse_text(_BJA_STYLE, manuscript_id="bja-style")
+    names = [s.name for s in sm.sections]
+    assert "introduction" in names, "unheaded introduction should be recovered"
+    assert names.index("abstract") < names.index("introduction") < names.index("methods")
+
+    intro = next(s for s in sm.sections if s.name == "introduction")
+    # The introduction begins at its real first sentence — not mid-licence and
+    # not at the key-points box, which stays with the abstract.
+    assert sm.full_text[intro.start:].startswith("Perioperative care has widespread")
+    assert "Editor's key points" not in sm.full_text[intro.start:intro.end]
+    assert "CC BY license" not in sm.full_text[intro.start:intro.end]
+    # It carries no heading, because the paper prints none: reporting one would
+    # misstate where the content lives.
+    assert intro.heading == ""
+
+    # The abstract keeps its own heading and its front matter.
+    abstract = next(s for s in sm.sections if s.name == "abstract")
+    assert abstract.heading == "Abstract"
+    assert "Keywords" in sm.full_text[abstract.start:abstract.end]
+
+
+def test_explicit_introduction_heading_is_left_alone():
+    sm = parse_text(FAKE_PAPER, manuscript_id="fake-2")
+    intro = next(s for s in sm.sections if s.name == "introduction")
+    assert intro.heading != "", "a real heading must be preserved, not blanked"
+
+
+def test_no_split_without_a_confident_boundary():
+    # Abstract terminators present but nothing that reads as a paragraph start:
+    # the map is left exactly as it was rather than guessed at.
+    text = "Abstract\nA short abstract.\nKeywords : one; two\nMethods\nWe did things.\n"
+    sm = parse_text(text, manuscript_id="stub")
+    assert "introduction" not in [s.name for s in sm.sections]
+
+
+# --- headings whose leading capital was stranded by PDF glyph positioning ---
+
+_SPLIT_HEADING_PAPER = """Abstract
+We emulated a target trial of vaccination versus no vaccination.
+Introduction
+Reinfection after vaccination remains poorly characterised in this population,
+and no prior study has emulated a target trial to address it.
+Methods
+We used a nationwide claims database and defined time zero at the index date.
+R esults
+Among 12 000 patients, reinfection risk was 5.2% versus 7.9%.
+Discussion
+Bivalent vaccination meaningfully reduced reinfection risk.
+"""
+
+
+def test_heading_with_stranded_capital_is_detected():
+    sm = parse_text(_SPLIT_HEADING_PAPER, manuscript_id="split-heading")
+    names = [s.name for s in sm.sections]
+    assert "results" in names, "'R esults' is an extraction artifact, not a missing section"
+    assert "Sections not detected" not in " ".join(sm.warnings)
+    # Methods must stop where Results begins rather than swallowing it.
+    methods = next(s for s in sm.sections if s.name == "methods")
+    assert "reinfection risk was 5.2%" not in sm.full_text[methods.start:methods.end]
+    # The recorded heading is the repaired form: the page prints "Results",
+    # the stray space is ours.
+    results = next(s for s in sm.sections if s.name == "results")
+    assert results.heading == "Results"
+
+
+def test_repair_does_not_invent_headings():
+    # A stranded letter that does not resolve to the closed vocabulary must not
+    # become a section boundary.
+    text = ("Abstract\nShort abstract.\nMethods\nWe did things.\n"
+            "R andomisation\nNot a canonical section heading.\n"
+            "Results\nNumbers here.\n")
+    sm = parse_text(text, manuscript_id="no-invent")
+    assert [s.name for s in sm.sections].count("results") == 1
+    assert all(s.heading != "Randomisation" for s in sm.sections)
+
+
+_DROPCAP_PAPER = """Abstract
+Background: We studied fibroid surgery and cardiovascular disease.
+Conclusions: Myomectomy was not strongly associated with atherosclerotic CVD.
+Key Words: uterine fibroids, target trial emulation, cardiovascular disease
+U
+terine fibroids are common benign gynecologic tumors affecting over 26 million
+reproductive-aged individuals in the United States. Atherosclerotic disease is
+the leading cause of death among women, and fibroids have been associated with
+higher risk even after controlling for conventional risk factors. Proposed
+mechanisms include smooth muscle cell proliferation and hormonal alterations
+that may accelerate atherosclerosis through systemic inflammation. Whether
+surgical removal alters that risk has not been established, and we therefore
+emulated a target trial to estimate it in a nationwide claims cohort of
+reproductive-aged individuals with newly diagnosed uterine fibroids. Prior
+observational analyses have compared surgical and expectant management without
+aligning eligibility, treatment assignment, and the start of follow-up, leaving
+them open to immortal time bias and to confounding by indication that varies
+with age and comorbidity burden. Emulating a target trial makes those choices
+explicit and lets the analysis address the question a randomised trial would
+have answered, which is what we set out to do here for myomectomy and for
+hysterectomy without oophorectomy, estimating five-year risk in each arm.
+MATERIALS AND METHODS
+We used deidentified claims data and defined time zero at diagnosis.
+RESULTS
+Myomectomy was not strongly associated with the outcome.
+DISCUSSION
+These associations warrant further investigation.
+"""
+
+
+def test_dropcap_marks_the_start_of_an_unheaded_introduction():
+    # Elsevier sets the first letter of a section large; it extracts alone on
+    # its own line ("U" / "terine fibroids are..."). Without recognising that,
+    # the cut lands a paragraph or two late and introduction prose is reported
+    # as abstract.
+    sm = parse_text(_DROPCAP_PAPER, manuscript_id="dropcap")
+    intro = next(s for s in sm.sections if s.name == "introduction")
+    assert sm.full_text[intro.start:].startswith("U\nterine fibroids are common")
+    abstract = next(s for s in sm.sections if s.name == "abstract")
+    assert "terine fibroids are common" not in sm.full_text[abstract.start:abstract.end]
+
+
+def test_lone_capital_is_not_a_dropcap_when_followed_by_a_capital():
+    # An initial in an author line ("J\nDiTosto") must not be read as a drop cap.
+    text = ("Abstract\nShort abstract text goes here.\nKeywords: one; two\n"
+            "J\nDiTosto and colleagues previously reported this.\n"
+            "Methods\nWe did things.\n")
+    sm = parse_text(text, manuscript_id="not-a-dropcap")
+    assert "introduction" not in [s.name for s in sm.sections]
+
+
+def test_long_abstract_without_introduction_warns():
+    # A lay-summary box between abstract and an unheaded introduction is prose,
+    # structurally indistinguishable from introduction prose, so the split
+    # declines. It must not do so silently.
+    body = ("Abstract\n" + "This is abstract prose about the study. " * 60 + "\n"
+            + "Lay summary\n" + "Plain language text for patients. " * 60 + "\n"
+            + "Methods\nWe emulated a target trial.\nResults\nNumbers.\n"
+              "Discussion\nInterpretation.\n")
+    sm = parse_text(body, manuscript_id="lay-summary")
+    assert "introduction" not in [s.name for s in sm.sections]
+    assert any("may have swallowed an unheaded introduction" in w for w in sm.warnings)
+
+
+def test_normal_abstract_does_not_warn():
+    sm = parse_text(FAKE_PAPER, manuscript_id="normal")
+    assert not any("swallowed" in w for w in sm.warnings)
+
+
+def test_section_hint_adds_a_section_without_touching_the_text():
+    body = ("Abstract\n" + "This is abstract prose about the study. " * 60 + "\n"
+            + "Lay summary\n" + "Plain language text for patients. " * 60 + "\n"
+            + "Methods\nWe emulated a target trial.\nResults\nNumbers.\n"
+              "Discussion\nInterpretation.\n")
+    plain = parse_text(body, manuscript_id="hint-a")
+    offset = plain.full_text.index("Plain language text")
+    hinted = parse_text(body, manuscript_id="hint-a", section_hints={"introduction": offset})
+
+    assert hinted.text_sha256 == plain.text_sha256, "a hint must not alter the document"
+    intro = next(s for s in hinted.sections if s.name == "introduction")
+    assert intro.start == offset
+    assert intro.heading == "", "the paper prints no heading; the map must not claim one"
+    # the host section is truncated, not duplicated
+    abstract = next(s for s in hinted.sections if s.name == "abstract")
+    assert abstract.end == offset
+    assert not any("swallowed an unheaded introduction" in w for w in hinted.warnings)
+
+
+def test_bad_section_hints_raise_rather_than_pass_silently():
+    sm_text = FAKE_PAPER
+    with pytest.raises(ValueError, match="Unknown section"):
+        parse_text(sm_text, section_hints={"prologue": 10})
+    with pytest.raises(ValueError, match="outside the text"):
+        parse_text(sm_text, section_hints={"introduction": 10**9})
+    with pytest.raises(ValueError, match="already detected"):
+        # FAKE_PAPER has a real Introduction heading
+        parse_text(sm_text, section_hints={"introduction": 50})
+
+
+# --- Wiley's numbered-pipe headings ("2 | Methods") ---
+
+_WILEY_PIPE_PAPER = """Abstract
+We emulated a target trial of drug A versus drug B in a hospital cohort.
+1   |   Introduction
+Optimal timing of therapy in this population is poorly defined.
+2   |   Methods
+We used two tertiary hospital databases and defined time zero at the index date.
+2.1   |   Study Design
+Eligible patients were adults with a first recorded diagnosis.
+2.10   |   Sensitivity and Subgroup Analyses
+We varied the grace period from 6 to 18 months.
+3   |   Results
+Among 4 210 patients, the weighted risk difference was 10.3%.
+4   |   Discussion
+Timing of therapy was associated with survival.
+"""
+
+
+def test_wiley_numbered_pipe_headings_are_detected():
+    sm = parse_text(_WILEY_PIPE_PAPER, manuscript_id="wiley-pipe")
+    names = [s.name for s in sm.sections]
+    for expected in ("introduction", "methods", "results", "discussion"):
+        assert expected in names, f"{expected!r} lost to 'other' by the pipe separator"
+    assert "Sections not detected" not in " ".join(sm.warnings)
+    # Methods must stop where Results begins rather than swallowing it.
+    methods = next(s for s in sm.sections if s.name == "methods")
+    body = sm.full_text[methods.start:methods.end]
+    assert "weighted risk difference" not in body
+    # Subsection numbering must not be mistaken for a top-level boundary: the
+    # 2.1/2.10 subheads are not in the vocabulary and stay inside methods.
+    assert "Eligible patients were adults" in body
+    assert "grace period from 6 to 18 months" in body
+
+
+def test_plain_numbered_headings_still_match():
+    # The pipe branch is additive — the forms that worked before must not regress.
+    for prefix in ("", "2 ", "2. ", "2.1 ", "2 | ", "2  |  "):
+        sm = parse_text(
+            f"Abstract\nWe emulated a target trial.\n{prefix}Methods\n"
+            "We defined time zero at the index date.\n",
+            manuscript_id="numbered",
+        )
+        assert "methods" in [s.name for s in sm.sections], f"prefix {prefix!r} broke"
+
+
+def test_pipe_prefix_does_not_promote_arbitrary_prose():
+    # The vocabulary stays closed: a numbered-pipe heading whose text is not a
+    # canonical section must not become a boundary.
+    sm = parse_text(
+        "Abstract\nWe emulated a target trial.\n"
+        "2   |   Methods\nWe defined time zero at the index date.\n"
+        "2.4   |   Statistical Analysis\nWe fitted a pooled logistic model.\n",
+        manuscript_id="closed-vocab",
+    )
+    headings = [s.heading for s in sm.sections]
+    assert "2.4   |   Statistical Analysis" not in headings
