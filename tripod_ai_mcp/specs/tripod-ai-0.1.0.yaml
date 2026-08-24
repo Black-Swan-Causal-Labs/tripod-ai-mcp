@@ -1963,19 +1963,28 @@ items:
       - id: "18a.e1"
         kind: core
         text: >
-          Whether the study was funded is stated, with the source given, and the
-          role the funder had in the study is described.
+          Whether the study was funded is stated, and where it was, the source is
+          given.
       - id: "18a.e2"
         kind: core
         text: >
-          Any additional funding sources for all authors are provided.
+          The role the funder had in the study is described - including an
+          explicit statement that the funder had no role.
+      - id: "18a.e3"
+        kind: conditional
+        trigger: "authors hold funding beyond that supporting this study"
+        text: >
+          Those additional funding sources are provided.
     signal_terms: [funded by, grant, no funding, the funder had no role, supported by]
     assessor_notes: >
-      reported: funding source named and the funder's role stated, including an
+      reported: funding source named AND the funder's role stated, including an
       explicit "the funders had no role" - or an explicit statement that the
-      study received no funding. partial: a grant number listed with no
-      statement of the funder's role, the most frequent partial. not_reported:
-      no funding statement anywhere.
+      study received no funding. partial: the most frequent case by far - grant
+      numbers or a funder named with no statement of what role the funder
+      played. not_reported: no funding statement anywhere. The source and the
+      role are separate elements deliberately: bundling them made a paper that
+      names its funders but omits their role score not_reported, which
+      under-credits it.
 
   - id: "18b"
     item_no: 18

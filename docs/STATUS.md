@@ -4,7 +4,8 @@ Snapshot for picking the project back up cold. Last updated 2026-08-24.
 
 ## Where this is
 
-**Phase 0 complete and green. Not published anywhere. Not validated.**
+**Phase 0 complete and green. First validation run done (n=9). Not published
+anywhere. No rate from this instrument is reportable yet.**
 
 Forked from `target-mcp` on 2026-08-24 and retargeted to TRIPOD+AI. The spec is
 authored, the study-type gate and element-grid enforcement work, the full tool
@@ -65,8 +66,15 @@ reportable.
    and/or DOI, so nothing needs re-searching. File names carry the Zamagni
    study id as a prefix, which is what keys each paper to its Table 3 column —
    keep it.
-3. **Run and report per-leaf agreement** on whatever subset is in hand; report
-   n and name the excluded studies rather than dropping them silently. Gwet's AC1 for the eight floor leaves
+3. ~~**Run and report per-leaf agreement.**~~ **DONE for the retrieved 9** —
+   see `../zamagni-corpus/FINDINGS.md`. Raw agreement **0.737** over 306 cells
+   (9 papers x 34 comparable leaves); as a detector of "fully reported",
+   sensitivity 0.60 and specificity 0.93, i.e. the instrument is stricter than
+   the reference review. Kappa collapses as predicted (0.000 at 0.89 raw
+   agreement on several leaves); AC1 is the statistic to quote. Six leaves have
+   AC1 < 0.35 and every one has an identifiable cause; four of the six are
+   definitional differences to keep, not errors to tune away. `11` and `5a` are
+   the two that warrant adjudication. Gwet's AC1 for the eight floor leaves
    (12d, 14, 16, 20c, 23b, 24, 27a, 27b) where kappa is undefined. Expect
    disagreement on 6c, 8b, 8c by design — see the DECISIONS entry on narrower
    applicability — and adjudicate rather than "fix" the instrument to match.
