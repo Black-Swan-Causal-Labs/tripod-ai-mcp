@@ -14,6 +14,28 @@ it are TRIPOD+AI's own.
 
 ---
 
+## 2026-08-24 · Heading vocabulary: singular "Material and methods" and colon-suffixed compounds
+Found by ingesting the 8 open-access papers of the Zamagni validation corpus: 3
+of 8 lost their Methods section. Two forms were missing from the detector -
+"Material and methods" with a singular *Material* (Crockart 2021,
+Dieste-Perez 2022), and a colon-suffixed compound heading, "Methods: Features
+and Radial Basis Function Support Vector Machines" (Pini 2021, which is
+Frontiers house style). Both added; the colon branch caps the tail at 60
+characters so a structured abstract's "Methods:" sentence cannot be promoted to
+a body heading. **Status: done.** 6 of 8 now section completely.
+
+## 2026-08-24 · OPEN: "Conclusions" is not recognised as a discussion-family heading
+Odendaal 2021 and Tao 2021 print no Discussion heading at all - they go
+Results -> Conclusion(s). Their discussion leaves (25, 26, 27a-c) therefore
+resolve to `other`. **Status: NOT FIXED, deliberately deferred.** The naive fix
+(add `conclusions?` to the discussion pattern) is unsafe: "Conclusions" is also
+a structured-abstract subheading, and both of these papers carry one, so the
+pattern would split the abstract at the wrong offset. Doing it properly means
+taking the ordering/`rank` logic into account so an in-abstract match cannot
+open a body section. Scoring still works meanwhile - `select_leaves` gates on
+document length, not on detected headings, so the only cost is a less precise
+"Location reported" column on five leaves for these two papers.
+
 ## 2026-08-24 · Forked from target-mcp; the spec is the new work
 Reused wholesale: `ingest.py` (PDF/section mapping, quote resolution, supplement
 bundling), `retrieve.py`, `render*.py`, `validate.py`, `corpus*.py`, the

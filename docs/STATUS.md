@@ -53,15 +53,20 @@ until Phase 2.
 Everything else is polish; this is the thing that makes the instrument
 reportable.
 
-1. **Build the Zamagni gold fixture.** Table 3 of the AJOG MFM paper is a
-   20-paper × 38-leaf Likert matrix and it is machine-parseable straight out of
-   the PDF text layer — a regex on `^\s*((?:\d\s?)+[a-g]?)\s+([1-4-]{10})\s+([1-4-]{10})\s*$`
-   yields 760 cells (60 of them N/A). Collapse: 1→not_reported, 2–3→partial,
-   4→reported, dash→not_applicable; run 3→reported as sensitivity.
-2. **Get the 20 papers.** Zamagni Table 1 names all of them (author + year +
-   title). Most should be retrievable; record any that are not, since a missing
-   paper is a coverage caveat not a silent drop.
-3. **Run and report per-leaf agreement.** Gwet's AC1 for the eight floor leaves
+1. ~~**Build the Zamagni gold fixture.**~~ **DONE** —
+   `tests/gold/zamagni-2026-table3.json`, 20 papers × 38 leaves, 760 cells,
+   both Likert collapses, guarded by three tests.
+2. ~~**Get the 20 papers.**~~ **PARTLY DONE** — `../zamagni-corpus/`, see its
+   `manifest.json`. **9 of 20 retrieved** as full text (8 as JATS XML from
+   Europe PMC / NCBI efetch, 1 as a CC BY PDF). Of the 11 outstanding, **2 are
+   open access but MDPI blocks scripted download** (Aslam 2022,
+   Gómez-Jemes 2022 — a browser download finishes those in a minute) and **9
+   need institutional access**. Every one of the 20 is identified with PMID
+   and/or DOI, so nothing needs re-searching. File names carry the Zamagni
+   study id as a prefix, which is what keys each paper to its Table 3 column —
+   keep it.
+3. **Run and report per-leaf agreement** on whatever subset is in hand; report
+   n and name the excluded studies rather than dropping them silently. Gwet's AC1 for the eight floor leaves
    (12d, 14, 16, 20c, 23b, 24, 27a, 27b) where kappa is undefined. Expect
    disagreement on 6c, 8b, 8c by design — see the DECISIONS entry on narrower
    applicability — and adjudicate rather than "fix" the instrument to match.

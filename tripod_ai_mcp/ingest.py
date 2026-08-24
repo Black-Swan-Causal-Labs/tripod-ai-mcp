@@ -50,7 +50,15 @@ _NUM_PREFIX = r"(?:\d+(?:\.\d+)*\s*[.|]?\s*)?"
 _HEADING_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("abstract", re.compile(rf"^\s*{_NUM_PREFIX}abstract\s*$", re.IGNORECASE)),
     ("introduction", re.compile(rf"^\s*{_NUM_PREFIX}(introduction|background)\s*$", re.IGNORECASE)),
-    ("methods", re.compile(rf"^\s*{_NUM_PREFIX}(methods?|materials and methods|methods and materials|patients and methods|participants and methods|subjects and methods|study design and methods)\s*$", re.IGNORECASE)),
+    # "material and methods" (singular Material) and a colon-suffixed compound
+    # heading ("Methods: Features and Support Vector Machines") are both common
+    # and were both missed: found in 3 of the 8 open-access papers of the
+    # Zamagni validation corpus (Crockart 2021, Dieste-Perez 2022 for the
+    # singular; Pini 2021 for the colon form, which is Frontiers house style).
+    # The colon branch requires the tail to be short, so a sentence opening with
+    # "Methods:" in a structured abstract does not become a body heading.
+    ("methods", re.compile(rf"^\s*{_NUM_PREFIX}(methods?|materials? and methods|methods and materials?|patients and methods|participants and methods|subjects and methods|study design and methods)\s*$", re.IGNORECASE)),
+    ("methods", re.compile(rf"^\s*{_NUM_PREFIX}(methods?|materials?)\s*:\s*\S[^\n]{{0,60}}$", re.IGNORECASE)),
     ("results", re.compile(rf"^\s*{_NUM_PREFIX}results?\s*$", re.IGNORECASE)),
     ("discussion", re.compile(rf"^\s*{_NUM_PREFIX}(discussion|comment)\s*$", re.IGNORECASE)),
     ("other", re.compile(rf"^\s*{_NUM_PREFIX}(references|acknowledg(e)?ments?|funding|declarations|supplementary (material|information))\s*$", re.IGNORECASE)),
