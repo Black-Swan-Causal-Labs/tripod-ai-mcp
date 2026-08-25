@@ -14,7 +14,7 @@ anywhere.**
 
 Forked from `target-mcp` on 2026-08-24 and retargeted to TRIPOD+AI. The spec is
 authored, the study-type gate and element-grid enforcement work, the full tool
-surface round-trips to a stamped artifact, and 76 tests pass.
+surface round-trips to a stamped artifact, and 81 tests pass.
 
 - **Not on GitHub.** No remote configured; `git init` was run, nothing pushed.
 - **Not on PyPI.** `pyproject.toml` says `tripod-ai-mcp` 0.1.0; never built.
@@ -36,7 +36,7 @@ surface round-trips to a stamped artifact, and 76 tests pass.
 | Renders (md / html / docx) | working, stamped `TPD-…`, 8 TRIPOD checklist sections |
 | Corpus + validation tools | run twice on real data; see `../../zamagni-corpus/FINDINGS.md` |
 | Fan-out skill | `.claude/skills/tripod-ai-checklist-fanout/` |
-| Tests | 76 passing (`.venv/bin/python -m pytest tests/ -q`) |
+| Tests | 81 passing (`.venv/bin/python -m pytest tests/ -q`) |
 
 ## Proof it works end to end
 
@@ -148,10 +148,12 @@ pass-1 scorer idiosyncrasy.
    `../../zamagni-corpus/FINDINGS.md`. What follows is the remaining path to
    release, in order.
 
-0b. **Bind the provenance stamp to the verdicts.** Runs 3 and 4 emitted
-   IDENTICAL stamps on all nine papers despite differing verdicts (Kuhle 40.4%
-   vs 43.9%, both `TPD-508F0222226C`). The basis is spec version + text hash +
-   prompt hash; it must also cover the finalized items and the model string.
+0b. ~~**Bind the provenance stamp to the verdicts.**~~ **DONE** — the basis now
+   covers the model and a digest of the assessment content (verdicts, element
+   statuses, rationales, evidence quotes), excluding the timestamp so identical
+   content still stamps identically. Stamp collisions between runs 3 and 4 went
+   from 9/9 to 0/9; all 36 archived artifacts were re-rendered. Stamps issued
+   before this change are void.
 
 ~~0-old. Re-base the spec on the official adherence tool** (de Kanter et al. 2026,
    J Clin Epidemiol 112118 — 37 items, 136 elements, by the TRIPOD+AI authors).

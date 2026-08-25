@@ -24,6 +24,7 @@ the item column switches over with no other change.
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Any
 
 from .spec import SECTIONS, load_spec
@@ -31,24 +32,60 @@ from .spec import SECTIONS, load_spec
 INSTRUMENT = "TRIPOD+AI MCP (Black Swan Causal Labs)"
 
 
+def content_digest(assessment: dict[str, Any]) -> str:
+    """SHA-256 over the assessment CONTENT that a render displays.
+
+    Covers, per leaf and in checklist order: the leaf id, the verdict, every
+    element id with its status, the rationale, the not_applicable condition, and
+    each evidence quote. Deliberately EXCLUDES `assessed_at` and anything else
+    that varies between two runs of identical content, so the digest answers
+    "are these the same verdicts?" and not "were these produced at the same
+    moment"."""
+    payload = []
+    for item in assessment.get("items", []):
+        payload.append({
+            "id": str(item.get("id", "")),
+            "verdict": str(item.get("verdict", "")),
+            "elements": [[str(e.get("id", "")), str(e.get("status", ""))]
+                         for e in item.get("elements", [])],
+            "rationale": str(item.get("rationale", "")).strip(),
+            "na_condition": str(item.get("not_applicable_condition", "")).strip(),
+            "evidence": [str(ev.get("quote", "")) for ev in item.get("evidence", [])],
+        })
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
 def provenance(assessment: dict[str, Any]) -> dict[str, Any]:
-    """A self-attesting provenance block binding this record to its inputs.
+    """A self-attesting provenance block binding this record to its inputs AND
+    to its verdicts.
 
     `stamp` is a short code deterministically derived from the spec version, the
-    hash of the exact ingested text, and the prompt hash — so a document that
-    was NOT produced by this renderer cannot carry the correct stamp, and a
-    consumer can detect a hand-assembled report masquerading as instrument
-    output. Every rendered artifact (Markdown, HTML, .docx) carries it."""
+    hash of the exact ingested text, the prompt hash, the model that scored, and
+    a digest of the assessment content itself — so a document that was NOT
+    produced by this renderer cannot carry the correct stamp, and a consumer can
+    detect a hand-assembled report, or an edited one, masquerading as instrument
+    output. Every rendered artifact (Markdown, HTML, .docx) carries it.
+
+    The content digest is load-bearing and was added after validation runs 3 and
+    4 produced IDENTICAL stamps on all nine corpus papers while disagreeing on
+    verdicts: before it, the stamp attested which manuscript had been parsed
+    under which spec and prompt, but said nothing about what the assessment
+    concluded, so any set of verdicts could be attached to a valid-looking
+    stamp."""
     spec = str(assessment.get("spec_version", ""))
     text_sha = str(assessment.get("text_sha256", ""))
     prompt_hash = str(assessment.get("prompt_hash", ""))
-    basis = f"{spec}|{text_sha}|{prompt_hash}|{INSTRUMENT}"
+    model = str(assessment.get("model", "")).removeprefix("external:")
+    digest = content_digest(assessment)
+    basis = f"{spec}|{text_sha}|{prompt_hash}|{model}|{digest}|{INSTRUMENT}"
     stamp = "TPD-" + hashlib.sha256(basis.encode("utf-8")).hexdigest()[:12].upper()
     return {
         "instrument": INSTRUMENT,
         "spec_version": spec,
         "text_sha256": text_sha,
         "prompt_hash": prompt_hash,
+        "content_sha256": digest,
         "prompt_template_version": str(assessment.get("prompt_template_version", "")),
         "extractor_version": str(assessment.get("extractor_version", "")),
         "assessed_at": str(assessment.get("assessed_at", "")),
@@ -63,9 +100,11 @@ def provenance_line(prov: dict[str, Any]) -> str:
     unstamped (hand-built) documents."""
     sha = prov.get("text_sha256", "") or ""
     ph = prov.get("prompt_hash", "").removeprefix("sha256:") if prov.get("prompt_hash") else ""
+    content = prov.get("content_sha256", "") or ""
     return (f"Provenance — {prov.get('instrument', INSTRUMENT)} · "
             f"stamp {prov.get('stamp', '?')} · "
             f"text sha256:{sha[:12]} · spec {prov.get('spec_version', '?')}"
+            + (f" · content {content[:12]}" if content else "")
             + (f" · prompt {ph[:12]}" if ph else ""))
 
 CITATION = (

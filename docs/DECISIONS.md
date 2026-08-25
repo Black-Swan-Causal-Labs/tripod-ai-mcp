@@ -14,6 +14,37 @@ it are TRIPOD+AI's own.
 
 ---
 
+## 2026-08-24 · The provenance stamp now binds the VERDICTS, not just the inputs
+Found by validation runs 3 and 4, which scored the same nine papers under the
+same spec, reached different verdicts, and produced **identical stamps on all
+nine**. Kuhle read 40.4% in one run and 43.9% in the other, both stamped
+`TPD-508F0222226C`. The basis was `spec_version | text_sha256 | prompt_hash |
+INSTRUMENT` - which attests WHICH MANUSCRIPT was parsed under which spec and
+prompt, and says nothing about what the assessment concluded. Anyone holding
+those three public inputs could compute a valid-looking stamp and attach it to
+any set of verdicts, including hand-edited ones. `render.py` claimed the stamp
+let a consumer "detect a hand-assembled report masquerading as instrument
+output"; it could not.
+
+Fixed: the basis is now `spec | text_sha | prompt_hash | model | content_digest
+| INSTRUMENT`, where `content_digest` is a SHA-256 over the assessment content a
+render displays - per leaf, in checklist order: leaf id, verdict, every element
+id with its status, rationale, not_applicable condition, and each evidence
+quote. It deliberately EXCLUDES `assessed_at`, so two runs of identical content
+still stamp identically and a third party can verify. The digest is exposed as
+`content_sha256` on the provenance block and printed in every artifact footer.
+
+**Status: done, 5 tests.** They pin what actually matters: the stamp changes when
+a verdict changes, when an element status changes, when the model changes, and
+when an evidence quote changes; and it does NOT change when only the timestamp
+does. Verified against the corpus - stamp collisions between runs 3 and 4 went
+from **9/9 to 0/9**. All 36 archived artifacts were re-rendered, since every
+previously issued stamp is one the current code would not reproduce.
+
+Consequence accepted: stamps issued before this change are not reproducible and
+should be treated as void. Nothing was published, so nothing is invalidated in
+the wild.
+
 ## 2026-08-24 · DONE: spec 0.2.0 is the re-base, and the correspondence is TESTED
 Executed the entry below. `specs/tripod-ai-0.2.0.yaml` is now the default:
 **64 leaves, 136 required elements — 131 corresponding one-to-one with the

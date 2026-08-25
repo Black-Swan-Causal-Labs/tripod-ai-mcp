@@ -1120,3 +1120,73 @@ def test_scaffold_prompt_says_how_to_submit_not_applicable():
     assert "EMPTY" in system or "empty" in system
     assert "not_triggered" in system
 
+
+# --- the provenance stamp must bind the verdicts, not just the inputs --------
+# Validation runs 3 and 4 scored the same nine papers under the same spec and
+# reached different verdicts, yet produced IDENTICAL stamps on all nine, because
+# the basis covered only spec version, text hash and prompt hash. A stamp that
+# cannot tell two different assessments apart cannot do the job the render
+# claims for it.
+
+def _assessment_for_stamp_tests():
+    sm = parse_text(FAKE_PAPER, manuscript_id="stamp-fixture")
+    request = build_judge_request(sm, "development")
+    items = [{"id": lid, "verdict": "not_reported",
+              "elements": [{"id": e["id"], "status": "absent"}
+                           for e in next(i for i in load_spec()["items"] if i["id"] == lid)
+                           ["required_elements"]],
+              "confidence": 0.5, "rationale": "nothing found"}
+             for lid in request["leaf_ids"]]
+    request["model"] = "test-model"
+    return finalize_assessment(sm, items, request, "scaffold")
+
+
+def test_stamp_changes_when_a_verdict_changes():
+    from tripod_ai_mcp.render import provenance
+    a = _assessment_for_stamp_tests()
+    before = provenance(a)["stamp"]
+
+    b = json.loads(json.dumps(a))          # deep copy
+    target = next(i for i in b["items"] if i["elements"])
+    target["verdict"] = "partial"
+    target["elements"][0]["status"] = "present"
+    after = provenance(b)["stamp"]
+
+    assert before != after, (
+        "flipping a verdict and an element status left the stamp unchanged; "
+        "the stamp does not bind the assessment content"
+    )
+
+
+def test_stamp_changes_when_the_model_changes():
+    from tripod_ai_mcp.render import provenance
+    a = _assessment_for_stamp_tests()
+    b = json.loads(json.dumps(a))
+    b["model"] = "some-other-model"
+    assert provenance(a)["stamp"] != provenance(b)["stamp"]
+
+
+def test_stamp_is_stable_for_identical_content():
+    # Deterministic: the same verdicts scored at a different moment must stamp
+    # the same, or the stamp stops being verifiable by a third party.
+    from tripod_ai_mcp.render import provenance
+    a = _assessment_for_stamp_tests()
+    b = json.loads(json.dumps(a))
+    b["assessed_at"] = "2099-01-01T00:00:00+00:00"
+    assert provenance(a)["stamp"] == provenance(b)["stamp"]
+
+
+def test_stamp_changes_when_an_evidence_quote_changes():
+    from tripod_ai_mcp.render import provenance
+    a = _assessment_for_stamp_tests()
+    b = json.loads(json.dumps(a))
+    b["items"][0]["evidence"] = [{"quote": "fabricated support", "span": [0, 5],
+                                  "section": "methods", "resolved": True}]
+    assert provenance(a)["stamp"] != provenance(b)["stamp"]
+
+
+def test_provenance_exposes_the_content_digest():
+    from tripod_ai_mcp.render import provenance, content_digest
+    a = _assessment_for_stamp_tests()
+    prov = provenance(a)
+    assert prov["content_sha256"] == content_digest(a) and len(prov["content_sha256"]) == 64
