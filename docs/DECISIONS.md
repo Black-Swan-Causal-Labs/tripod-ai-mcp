@@ -14,6 +14,204 @@ it are TRIPOD+AI's own.
 
 ---
 
+## 2026-08-24 · DONE: spec 0.2.0 is the re-base, and the correspondence is TESTED
+Executed the entry below. `specs/tripod-ai-0.2.0.yaml` is now the default:
+**64 leaves, 136 required elements — 131 corresponding one-to-one with the
+official tool's adherence elements, in its order, plus 5 declared departures.**
+
+- **Study types: development 59 / evaluation 54 / both 64.** Leaf `16`
+  (differences between development and evaluation data) moved from `D;E` to
+  `E`, following the tool. A development-only study has no evaluation data to
+  differ from, so the leaf is now out of scope rather than scored
+  `not_applicable` - which is what both scorers had been recording anyway.
+- **26 leaves are now BINARY, up from 6.** The official decomposition is far
+  more all-or-nothing than 0.1.0's was. This is the largest behavioural change
+  in the release and it will move every rate: `partial` is arithmetically
+  unreachable on 26 of 64 leaves.
+- `core` vs `conditional` is no longer a judgement: it is read off whether the
+  tool permits NA for that element. 35 of 136 elements are conditional.
+
+**The five departures, each carrying its own `departure:` justification:**
+- `2.1.e1`-`e4` — the tool scores "is this a prediction model study, for whom,
+  for which outcome" on the TITLE only (its item 1) and has no abstract
+  counterpart, which is why Kuijten report a merged `1 / 2.1` row. TRIPOD+AI for
+  Abstracts nonetheless makes this its own item, and this instrument scores the
+  abstract as a self-contained unit, so it is scored in both places.
+- `20b.e4` — per-predictor missing-data amounts. Not a separate element in the
+  tool, but TRIPOD+AI's own item-20b wording names "amount of missing data" and
+  the Kuijten review operationalises it there.
+
+**Enforcement, which is the point:** four new tests pin the claim. Every element
+must match the tool's per-item element count or declare a departure; every
+departure must carry a real justification; `conditional` implies a trigger and
+`core` forbids one; and 0.1.0 must still load, because the archived validation
+runs were scored under it. A checked-in fixture
+(`tests/gold/dekanter-2026-tool-shape.json`) holds the tool's per-item element
+COUNTS and D/E scope - structural facts, no wording - so drift fails the suite
+rather than passing silently.
+
+**Status: done, 76 tests green.** Authored by eleven parallel subagents against a
+per-item worksheet, then merged and validated; one batch was corrected by hand
+where it had relabelled leaves `2.1` and `2.5` to absorb an unmatched element,
+which would have broken correspondence with the published abstracts-checklist
+numbering.
+
+## 2026-08-24 · The scaffold prompt now says how to submit `not_applicable`
+The interface defect found by validation run 2 is fixed: rule 3 of the scaffold
+system prompt states that a leaf judged inapplicable takes an EMPTY element
+array plus `not_applicable_condition`, and must NOT be expressed by marking core
+elements `not_triggered`. A test asserts the prompt says so, because the failure
+mode is silent - a scorer who guesses wrong has the entire submission rejected.
+**Status: done.**
+
+## 2026-08-24 · THE OFFICIAL ADHERENCE TOOL EXISTS — re-base the spec on it
+de Kanter E, Kaul T, Heus P, de Groot TM, Kuijten RH, Reitsma JB, Collins GS,
+Hooft L, Moons KGM, Damen JAA. "Adherence to TRIPOD+AI guideline: an updated
+reporting assessment tool." J Clin Epidemiol 2026;112118. Authored by the
+TRIPOD+AI statement's own authors (Collins, Moons) with the Kuijten review team,
+and published BEFORE this server was built. **37 main items, 136 adherence
+elements, separate instruments for development / evaluation / both, and
+automated scoring rules.**
+
+Its composition rule is *"Score 1 if all elements are scored Y or NA"* - which is
+`derive_verdict`, arrived at independently. Its element values are Y/N/NA, which
+is present/absent/not_triggered. Its study-type gating is three sheets, which is
+the `study_type` parameter. The architecture converged; the DECOMPOSITION did
+not, and on decomposition the tool is the authority.
+
+Three divergences already identified, all three previously argued the other way
+in this log and now corrected:
+- **`11.e1` (per-predictor missing counts) must go.** The tool's item 11 has no
+  such element, and this spec already carries the same requirement at `20b.e2` -
+  a double count that makes leaf 11 unreachable.
+- **`5a.e3` must become unconditional.** The tool's 5a-iii is Y/N with no NA.
+- **Leaf 15's trigger fix is confirmed**, not inferred: the tool says "If the
+  model output is not a classification, score Not applicable."
+
+**Status: OPEN, and it is the highest-value change available.** Recommendation:
+spec **0.2.0** re-based item-for-item and element-for-element on the tool, with
+every deliberate departure recorded as a departure. That turns the server from
+"a defensible reading of TRIPOD+AI" into "an executable implementation of the
+published adherence tool" - which is the claim that survives peer review, and
+the first question any user will ask.
+
+**Licensing constraint: the paper is NOT open access.** Its supplements are in
+`../../dekanter-tool/`, outside this repo, and none of its wording may be copied
+into the spec - the same rule already applied to the checklist text. Re-express,
+map, and cite.
+
+## 2026-08-24 · The element grid cannot express `not_applicable` on an all-core leaf
+Found by validation run 2, and it is a real interface defect rather than a
+scorer failure. **36 of run 2's `not_applicable` judgements arrived as a grid
+with every element marked `not_triggered`.** That is exactly what the verdict
+means arithmetically - `derive_verdict` maps "nothing triggered" to
+`not_applicable` - and exactly what the scaffold prompt forbids two rules
+earlier, because a core element may never be `not_triggered`. On leaves `13`,
+`16` and `23b`, whose elements are ALL core, the two rules contradict each other
+outright: the leaf states a conditional applicability rule the grid has no legal
+way to invoke.
+
+The sanctioned encoding is an EMPTY element array plus
+`not_applicable_condition`. `score_paper.py` has always used it; the scaffold
+prompt has never said so, which is why an independent scorer could not find it.
+
+**Status: diagnosed, run 2 repaired by transcription (no verdict changed - the
+condition text was already supplied in all 36 cases), prompt fix NOT yet
+applied.** The fix is one sentence in rule 3 of the scaffold system prompt in
+`assess.py`: say that a leaf judged inapplicable is submitted with an empty
+element grid and the condition named, never by marking its elements
+`not_triggered`. Worth a test that asserts the prompt says so, because the
+failure is silent - a scorer who guesses wrong has the whole submission
+rejected.
+
+## 2026-08-24 · Leaf 15's trigger is ambiguous, and it is the one defect run 2 found
+`15.e2` triggers on "the model output is a classification or risk group". Run 1
+read that as satisfied wherever thresholded performance metrics were reported
+(8 of 9 papers); run 2 read it as satisfied only where the paper says the model
+emits a class. Raw agreement between the two passes on leaf `15` is **0.11**,
+the worst of all 60 leaves, and the leaf is simultaneously the largest
+calibration gap against Kuijten (11% here against their 95%).
+
+The guideline settles it. The E&E Light says "Most models output a probability
+estimate for an individual, whilst some models turn the output INTO a
+classification (e.g., into low- or high-risk groups), this should be clearly
+stated. IF classification or risk groups have been created, then the
+rationale...". The trigger is the form of the model's stated output, not the
+presence of a cut-off in the performance table - which belongs to items 12e/23a.
+Kuijten's denominator for the same requirement is 3 of 80 studies, consistent
+with that reading.
+
+**Status: OPEN, fix specified, deliberately not applied.** Rewriting the trigger
+changes scoring, so it needs a spec version bump and a re-score of both archived
+passes; applying it now would destroy the run-1/run-2 comparability that the
+attribution analysis in `../../zamagni-corpus/FINDINGS.md` rests on. Do it as the
+first change of the next spec version, together with the `5a.e3` split below.
+
+## 2026-08-24 · Adjudicated: leaves 11 and 5a, against the E&E and not against either referee
+Run 1 flagged these two as the only low-AC1 leaves that looked like genuine
+noise. Adjudicated against the Expanded Checklist text:
+
+**SUPERSEDED IN PART by the entry above: the `11` conclusion below is wrong.**
+The official tool does not put per-predictor counts under item 11, and this spec
+carries them twice. What survives is the finding that leaf 11 is not scorer
+noise, and the two run-1 cell errors.
+
+- **`11` is not noise** ~~and needs no change~~. The E&E for item 11 opens
+  "Authors should report for each predictor being considered for inclusion in
+  the model the number of missing values" - `11.e1` is that sentence, and it is
+  correctly core. The two-way disagreement with Zamagni is the instrument
+  sitting at `partial` (7 of 9 papers) against a bimodal human Likert, not an
+  inconsistent rule. Kuijten score the same requirement under item 20b instead,
+  which is a placement difference between two faithful readings. Run 2
+  reproduces 6 of the 9 leaf-11 disagreements. **Two run-1 cell errors were
+  found and are recorded in FINDINGS** (Tao 2021 missed an imputation paragraph;
+  Odendaal 2021 credited "how much data was missing" as a handling method).
+- **`5a`'s trigger is faithful; its element is over-bundled.** The E&E makes
+  rationale and representativeness conditional on data reuse in so many words
+  ("Where existing data are being used..."), so the conditional trigger is right
+  and Kuijten's unconditional 93/93 denominators are stricter than the guideline
+  they cite. But `5a.e3` bundles rationale, suitability AND representativeness
+  into one element, so any one of the three satisfies all three - which is how
+  three papers were credited on evidence that gives a rationale and no
+  representativeness comment. **Recommended: split into `5a.e3a` (rationale) and
+  `5a.e3b` (suitability and representativeness), keeping the trigger.** Same
+  precedent as the twelve leaves already split.
+
+**Status: adjudicated; neither change applied yet**, for the version-bump reason
+in the entry above. Of the 5 "instrument more lenient" cells run 1 flagged on
+`5a`, 2 are correct by rule (prospective studies, trigger genuinely unmet) and 3
+are over-credits the split would fix.
+
+## 2026-08-24 · Kuijten Appendix C is element-level, and that makes it the better reference
+Retrieved from the Elsevier CDN as six .docx supplements (`mmc1`-`mmc6` =
+Appendices A-F) at `1-s2.0-S0895435626003148-mmcN.docx`; the article is CC BY but
+is not in PMC or Europe PMC, so the CDN path is the only route. Kept in
+`../../kuijten-appendix/`, deliberately outside this repo, with the parsed table
+as `kuijten-appendixC.json`.
+
+Appendix C Table 1 turned out to be much more than the per-item rates STATUS
+expected: it reports completeness **per element within each item** - 129
+elements against this spec's 167 - and states the same composition rule this
+instrument uses (an item counts only when every applicable element is reported).
+That makes it comparable at the level this instrument actually operates on, and
+it is what let the `11`, `5a` and `15` adjudications be settled with numbers
+rather than argument.
+
+**Status: done, comparison run** (`../../zamagni-corpus/kuijten_calibration.py`).
+Result: no leaf contradicts at the extremes in the dangerous direction, 15 floor
+leaves and 3 ceiling leaves agree, 4 of 5 pre-registered targets hit, and the
+fifth (`15`) is the defect above.
+
+## 2026-08-24 · Registered as `tripod-ai-checklist` in ~/.claude.json
+Added alongside `target-checklist` and `dag-studio`, pointing at the project
+venv's python and `-m tripod_ai_mcp.server`. Verified by driving a real MCP
+stdio handshake against the exact registered command - `initialize`,
+`tools/list`, then a `get_checklist` call - which reports server
+`tripod-ai-checklist` 1.29.0 and all **11 tools**. A backup of the previous
+config was written alongside it. **Status: done.** Note that a running Claude
+Code session loads its MCP servers at startup, so the server appears in a
+session started after registration, not in the one that registered it.
+
 ## 2026-08-24 · OPEN: is applicability a property of the STUDY or of the MANUSCRIPT?
 Surfaced by validation run 1 and not yet settled. Crockart 2021 and Odendaal 2021
 analyse the SAME Safe Passage Study data, but leaf 12d (cluster heterogeneity)
@@ -34,7 +232,15 @@ instrument is built not to do.
 
 **Status: OPEN.** If confirmed, say so explicitly in the `applicability_rule`
 text of every conditional leaf, because the same question governs 8b, 9c, 12d,
-13 and 23b. Until then, expect the occasional pair of companion papers to score
+13 and 23b.
+
+**Evidence added by validation run 2 (2026-08-24):** the rule as written is
+applied consistently by an independent blind scorer - 38 `not_applicable` cells
+in pass 1 against 36 in pass 2, agreeing to within one cell on every conditional
+leaf (`8b` 3/3, `8c` 3/3, `9c` 3/3, `13` 6/6, `16` 9/9, `12d` 7/6, `23b` 7/6).
+Whatever else is unsettled, the manuscript locus is not a source of scorer
+disagreement, so this can be closed on its merits rather than on reliability
+grounds. Until then, expect the occasional pair of companion papers to score
 differently on these leaves, and treat that as informative rather than as a bug.
 
 ## 2026-08-24 · Structured abstracts were destroying the section map

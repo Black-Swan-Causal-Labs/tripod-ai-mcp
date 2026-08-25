@@ -4,33 +4,39 @@ Snapshot for picking the project back up cold. Last updated 2026-08-24.
 
 ## Where this is
 
-**Phase 0 complete and green. First validation run done (n=9). Not published
-anywhere. No rate from this instrument is reportable yet.**
+**Spec 0.2.0 is a RE-BASE on the official TRIPOD+AI adherence tool (de Kanter et
+al. 2026): 131 of its 136 elements correspond one-to-one with that tool's, and
+the correspondence is enforced by tests. Four validation runs done: two under the
+superseded 0.1.0, two under 0.2.0. **Test-retest between independent blind
+scorers is 0.966** (505 cells) and 89% of the residual disagreement with the
+human reference review is definitional rather than noise. Not published
+anywhere.**
 
 Forked from `target-mcp` on 2026-08-24 and retargeted to TRIPOD+AI. The spec is
 authored, the study-type gate and element-grid enforcement work, the full tool
-surface round-trips to a stamped artifact, and 64 tests pass.
+surface round-trips to a stamped artifact, and 76 tests pass.
 
 - **Not on GitHub.** No remote configured; `git init` was run, nothing pushed.
 - **Not on PyPI.** `pyproject.toml` says `tripod-ai-mcp` 0.1.0; never built.
 - **Not in the MCP registry.** `server.json` is filled in but unpublished.
-- **Not registered with any client.** `~/.claude.json` still lists only
-  `target-checklist` and `dag-studio`. To use it here, add:
-  `"tripod-ai-checklist": {"command": ".../tripod-ai-mcp/.venv/bin/python",
-  "args": ["-m", "tripod_ai_mcp.server"]}`
+- **Registered locally (2026-08-24).** `~/.claude.json` now lists
+  `tripod-ai-checklist` alongside `target-checklist` and `dag-studio`; a real
+  stdio handshake against the registered command returns all 11 tools. A session
+  loads MCP servers at startup, so it appears in sessions started after
+  registration.
 
 ## What is built
 
 | Layer | State |
 |---|---|
-| Spec (`specs/tripod-ai-0.1.0.yaml`, 2700+ lines) | 64 leaves, 167 required elements, authored from the checklist + E&E Light |
-| Study-type gate | `development` 60 / `evaluation` 54 / `both` 64; declared, never inferred |
+| Spec (`specs/tripod-ai-0.2.0.yaml`) | 64 leaves, 136 required elements, re-based on the official adherence tool; 0.1.0 retained and still loadable |
+| Study-type gate | `development` 59 / `evaluation` 54 / `both` 64; declared, never inferred |
 | Element grid + derived verdict | enforced; contradictions rejected with actionable messages |
 | Ingestion | inherited; heading vocabulary extended; 3 TRIPOD structural detectors |
 | Renders (md / html / docx) | working, stamped `TPD-…`, 8 TRIPOD checklist sections |
-| Corpus + validation tools | inherited, wired, tested — **never run on real data** |
+| Corpus + validation tools | run twice on real data; see `../../zamagni-corpus/FINDINGS.md` |
 | Fan-out skill | `.claude/skills/tripod-ai-checklist-fanout/` |
-| Tests | 64 passing (`.venv/bin/python -m pytest tests/ -q`) |
+| Tests | 76 passing (`.venv/bin/python -m pytest tests/ -q`) |
 
 ## Proof it works end to end
 
@@ -49,10 +55,10 @@ unresolved evidence: none · off-section abstract evidence: none
 median for real orthopaedic ML papers, which is the only sanity check available
 until Phase 2.
 
-## Next: Phase 2 is the priority
+## Phase 2 — the record
 
-Everything else is polish; this is the thing that makes the instrument
-reportable.
+This is what made the instrument reportable. All four items are now closed;
+`../../zamagni-corpus/FINDINGS.md` carries the numbers.
 
 1. ~~**Build the Zamagni gold fixture.**~~ **DONE** —
    `tests/gold/zamagni-2026-table3.json`, 20 papers × 38 leaves, 760 cells,
@@ -66,7 +72,7 @@ reportable.
    and/or DOI, so nothing needs re-searching. File names carry the Zamagni
    study id as a prefix, which is what keys each paper to its Table 3 column —
    keep it.
-3. ~~**Run and report per-leaf agreement.**~~ **DONE for the retrieved 9** —
+3. ~~**Run and report per-leaf agreement.**~~ **DONE for the retrieved 9, twice** —
    see `../zamagni-corpus/FINDINGS.md`. Raw agreement **0.737** over 306 cells
    (9 papers x 34 comparable leaves); as a detector of "fully reported",
    sensitivity 0.60 and specificity 0.93, i.e. the instrument is stricter than
@@ -78,49 +84,95 @@ reportable.
    (12d, 14, 16, 20c, 23b, 24, 27a, 27b) where kappa is undefined. Expect
    disagreement on 6c, 8b, 8c by design — see the DECISIONS entry on narrower
    applicability — and adjudicate rather than "fix" the instrument to match.
-4. **Fetch Kuijten Appendix C Table 1** (per-item rates; the paper is CC BY but
-   the appendix is not in the local PDF) and check calibration against it: PPI
-   0%, sample size 4%, data preparation 5%, fairness 6%, model output 95%.
+4. ~~**Fetch Kuijten Appendix C Table 1**~~ **DONE** — retrieved from the
+   Elsevier CDN (`../../kuijten-appendix/`), and it is element-level, not just
+   per-item. Four of the five predicted targets hit (PPI 0%, sample size 4%,
+   data preparation 5%, fairness 6%); model output 95% is the one miss and is
+   a genuine defect in leaf `15`.
 
-## Agreed next steps (chosen 2026-08-24, for a fresh session)
+## Those three tracks are DONE (2026-08-24)
 
-Three tracks, in the order they were agreed. All three are independent of each
-other; the second is two minutes and unblocks day-to-day use.
+All three completed in one session. Full numbers in
+`../../zamagni-corpus/FINDINGS.md`; the load-bearing results:
 
-### 1. Kuijten calibration check, then adjudicate leaves 11 and 5a
-Fetch Kuijten et al. Appendix C Table 1 (per-item completeness across 93
-studies; the paper is CC BY, the appendix is not in the local PDF). Compare
-against the rates this instrument produced on the 9-paper corpus. This tests
-something the Zamagni comparison structurally cannot: whether the RATES are
-right at scale. Two targets already match (PPI 0%, sample size 0% vs their 4%);
-the appendix gives all 27 items instead of the five section-level figures in
-Table 2.
+### 1. Kuijten calibration — done, and the appendix was better than expected
+Appendix C Table 1 reports completeness **per element as well as per item** (129
+elements against this spec's 167), using the same composition rule this
+instrument uses. Retrieved from the Elsevier CDN (`mmc1`–`mmc6.docx`; the paper
+is CC BY but is in neither PMC nor Europe PMC), parsed to
+`../../kuijten-appendix/kuijten-appendixC.json`, compared by
+`../../zamagni-corpus/kuijten_calibration.py`.
 
-Then adjudicate `11` (missing data) and `5a` (data sources) against the source
-papers. These are the only two low-AC1 leaves that look like genuine noise:
-`11` disagrees in BOTH directions, the signature of an inconsistent rule rather
-than a systematic offset, and `5a` is the one leaf where the instrument is
-consistently MORE lenient than the reviewers (5/5). Do not touch `25`, `27c`,
-`10` or `20a` - see the judgement call below.
+**No leaf contradicts in the dangerous direction** — nothing near-universal here
+and zero there. 15 leaves sit at the floor on both sides, 3 at the ceiling.
+**Four of five pre-registered targets hit** (PPI 0/0, sample size 0/4, data prep
+0/5, fairness 0/6). The fifth, model output `15` (11% here against 95%), is a
+real defect — see below.
 
-### 2. Register the server locally
-It is not in `~/.claude.json` yet, so it cannot be used outside the scripts in
-`../zamagni-corpus/`. Add:
+### 2. Server registered — done
+Verified by an actual MCP stdio handshake, not by reading the config back.
 
-```json
-"tripod-ai-checklist": {
-  "command": "/Users/jddmacbook/Desktop/Testing Folder for AI/TRIPOD Reporting Checklist/tripod-ai-mcp/.venv/bin/python",
-  "args": ["-m", "tripod_ai_mcp.server"]
-}
-```
+### 3. Second independent scorer — done, and this is the important one
+18 blind subagents (Opus 5, pinned), two batches per paper, no access to run 1,
+the gold fixture or FINDINGS. All 9 papers validated and stamped in
+`../../zamagni-corpus/assessments2/`, with zero unresolved quotes.
 
-### 3. Second independent scorer
-Everything in validation run 1 is ONE scorer, so nothing in it separates
-instrument error from scorer error. Fan out subagents to re-score the 9 papers
-blind against the same scaffold, then compare to `../zamagni-corpus/assessments/`.
-The fan-out skill in `.claude/skills/tripod-ai-checklist-fanout/` has the
-batching. Pin the model explicitly - the render can only name what scored if you
-do.
+| comparison | cells | raw agreement |
+|---|---|---|
+| **pass 1 vs pass 2** (test–retest) | 540 | **0.865** |
+| pass 1 vs Zamagni gold | 247 | 0.737 |
+| pass 2 vs Zamagni gold | 249 | 0.675 |
+
+**83% of run 1's disagreement with the gold standard is structural.** Of the 65
+cells where run 1 differed from Zamagni, 54 are reproduced by an independent
+scorer, and they concentrate on `20a` `25` `11` `27c` `10` `5a` — the four
+"do not tune" leaves plus the two adjudication targets. Only 11 cells are
+pass-1 scorer idiosyncrasy.
+
+### What run 2 found that run 1 could not
+- **Leaf `15` is defective** — 0.11 agreement between passes, and the trigger on
+  `15.e2` is read two ways. The E&E settles it: the trigger is the form of the
+  model's stated output, not the presence of a cut-off in a performance table.
+- **`not_applicable` is unexpressible through the grid on all-core leaves**
+  (`13`, `16`, `23b`). 36 of run 2's NA judgements arrived as an all-`not_triggered`
+  grid — the arithmetic meaning of the verdict, and forbidden by the prompt.
+  Fix is one sentence in the scaffold prompt.
+- **Adjudication of `11` and `5a` is complete.** `11` needs no change and its
+  "noisy" label is withdrawn; `5a.e3` is over-bundled and should be split. Two
+  genuine run-1 cell errors were found (Tao 2021, Odendaal 2021) and recorded.
+
+## Next, in order
+
+0. ~~**Re-base the spec on the official adherence tool**~~ **DONE** — spec
+   0.2.0 shipped, runs 3 and 4 re-scored against it, numbers in
+   `../../zamagni-corpus/FINDINGS.md`. What follows is the remaining path to
+   release, in order.
+
+0b. **Bind the provenance stamp to the verdicts.** Runs 3 and 4 emitted
+   IDENTICAL stamps on all nine papers despite differing verdicts (Kuhle 40.4%
+   vs 43.9%, both `TPD-508F0222226C`). The basis is spec version + text hash +
+   prompt hash; it must also cover the finalized items and the model string.
+
+~~0-old. Re-base the spec on the official adherence tool** (de Kanter et al. 2026,
+   J Clin Epidemiol 112118 — 37 items, 136 elements, by the TRIPOD+AI authors).
+   This supersedes the two fixes below and is the single highest-value change:
+   it converts the server from a defensible reading of the guideline into an
+   executable implementation of the published tool. Ship spec **0.2.0**.
+   Not open access — map and cite, never copy.
+   (de Kanter et al. 2026 — 37 items, 136 elements, by the TRIPOD+AI authors).~~
+   All three element fixes landed with it: leaf `15`'s trigger, `5a.e3`
+   unconditional, `11.e1` deleted as a double count of `20b.e2`.
+
+1. **Human adjudication of the 74 definitional cells.** Two model passes
+   agreeing is not the same as being right, and this is the last thing between
+   the instrument and a defensible published rate.
+2. **One sentence in the scaffold prompt** on how to submit `not_applicable`,
+   with a test asserting the prompt says it.
+3. The remaining 11 corpus papers; `9c`, `12d`, `13`, `23b` still rest on n=2–6.
+4. A human adjudicator on the 54 definitional cells. Two model passes agreeing is
+   not the same as being right.
+5. Publish (GitHub → PyPI → MCP registry), following the `target-mcp` launch
+   entry in DECISIONS.
 
 ## THE JUDGEMENT CALL TO PRESERVE
 
@@ -141,10 +193,16 @@ Tuning the instrument to match a gold standard it deliberately disagrees with
 would be fitting the referee rather than the guideline. Record disagreement;
 do not chase it.
 
-## Then
+**Validation run 2 vindicated this.** A blind second scorer reproduced the
+disagreement on all four leaves — they carry 26 of the 54 cells where both
+passes agree with each other and differ from the gold standard. They are
+properties of the instrument's definitions, exactly as claimed, and not
+artefacts of one scorer. Leaf `15` is the counter-example that proves the rule:
+it is the one leaf where the two passes did NOT agree with each other, and it is
+the one that genuinely needs fixing.
 
-- Publish (GitHub → PyPI → MCP registry), following the `target-mcp` launch
-  entry in DECISIONS.
+## Later
+
 - TRIPOD-LLM as a second spec. Its applicability is a two-axis grid (research
   design × LLM task: QA/IR/DG/SS/MT/C/OF), which the current single `dev_eval`
   axis cannot express — that is a real design task, not a copy.

@@ -121,7 +121,11 @@ applicability rule, and it requires naming the condition invoked. For an \
 always-applicable leaf, silence in the manuscript is `not_reported` — never \
 `not_applicable`. In particular: a topic the authors simply never considered \
 (fairness, patient and public involvement, sample size justification) is \
-`not_reported`.
+`not_reported`. HOW TO SUBMIT IT: a leaf you judge inapplicable takes \
+`verdict: not_applicable`, an EMPTY `elements` array, and \
+`not_applicable_condition` naming the condition. Do NOT express it by marking \
+the leaf's elements `not_triggered` - several of these leaves have only `core` \
+elements, which may never be `not_triggered`, so that submission is rejected.
 4. For `reported` or `partial` you MUST supply 1-3 evidence quotes copied \
 VERBATIM from the manuscript text (short spans, <=300 characters each). Do not \
 paraphrase inside quotes. Quotes are machine-resolved to character offsets; a \

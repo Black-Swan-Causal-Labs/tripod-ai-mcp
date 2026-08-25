@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from tripod_ai_mcp.spec import load_spec, SpecError
+from tripod_ai_mcp.spec import load_spec, leaves_for_study_type, SpecError
 from tripod_ai_mcp.ingest import parse_text, parse_pdf, build_bundle
 from tripod_ai_mcp.assess import build_judge_request, finalize_assessment, VerdictValidationError
 
@@ -64,12 +64,15 @@ def test_spec_loads_and_counts():
 
 
 def test_study_type_sets_the_denominator():
-    from tripod_ai_mcp.spec import leaves_for_study_type
     spec = load_spec()
     dev = leaves_for_study_type(spec, "development")
     ev = leaves_for_study_type(spec, "evaluation")
     both = leaves_for_study_type(spec, "both")
-    assert (len(dev), len(ev), len(both)) == (60, 54, 64)
+    # 59/54/64 under tripod-ai-0.2.0: leaf 16 (differences between development
+    # and evaluation data) is E-only in the official adherence tool, so it is
+    # out of scope for a development study rather than scored not_applicable.
+    assert (len(dev), len(ev), len(both)) == (59, 54, 64)
+    assert "16" in ev and "16" not in dev
     # D-only leaves are absent from an evaluation study and vice versa
     assert "22" in dev and "22" not in ev      # model specification: D
     assert "24" in ev and "24" not in dev      # model updating results: E
@@ -164,9 +167,11 @@ def _full_verdicts(request, sm):
 def test_finalize_resolves_evidence_and_rolls_up():
     sm = parse_text(FAKE_PAPER, manuscript_id="fake-1")
     request = build_judge_request(sm, "development")
-    assert len(request["leaf_ids"]) == 60
-    # the four E-only leaves are excluded by study type, not by verdict
-    assert {e["id"] for e in request["excluded_leaves"]} == {"12f", "12g", "20c", "24"}
+    assert len(request["leaf_ids"]) == len(leaves_for_study_type(load_spec(), "development"))
+    # the E-only leaves are excluded by study type, not by verdict. 16 joined
+    # them in 0.2.0: the official adherence tool scopes it to evaluation, since
+    # a development-only study has no evaluation data to differ from.
+    assert {e["id"] for e in request["excluded_leaves"]} == {"12f", "12g", "16", "20c", "24"}
     result = finalize_assessment(sm, _full_verdicts(request, sm), request, mode="judge")
     assert result["full_text_available"] is True
     assert result["unresolved_evidence_leaves"] == []
@@ -340,11 +345,12 @@ def test_render_checklist_enriched():
     report = render_checklist(result)
     # one row per encoded leaf, in checklist order, all officially worded
     assert len(report["rows"]) == 64
-    # the render carries the FULL published checklist, marking the four
+    # the render carries the FULL published checklist, marking the
     # evaluation-only leaves out of scope rather than omitting them
     assert [r["id"] for r in report["rows"]] == [i["id"] for i in load_spec()["items"]]
-    assert report["completeness"]["not_in_scope"] == 4
-    assert report["completeness"]["applicable"] == 60
+    n_dev = len(leaves_for_study_type(load_spec(), "development"))
+    assert report["completeness"]["not_in_scope"] == 64 - n_dev
+    assert report["completeness"]["applicable"] == n_dev
     # OFFICIAL_TEXT is deliberately empty (unverified redistribution licence),
     # so every item cell falls back to the spec's own re-worded label
     assert OFFICIAL_TEXT == {}
@@ -490,7 +496,7 @@ def test_out_of_order_layout_still_fully_assessed():
     sm = parse_text("Title line\nAbstract\nWe emulated a target trial.\n" + body,
                     manuscript_id="ooo")
     request = build_judge_request(sm, "development")
-    assert len(request["leaf_ids"]) == 60
+    assert len(request["leaf_ids"]) == len(leaves_for_study_type(load_spec(), "development"))
     assert all(e["cause"] == "study_type" for e in request["excluded_leaves"])
 
 
@@ -1031,3 +1037,86 @@ def test_results_and_discussion_compound_heading():
            "\n\nResults and discussion\n" + "rd " * 400)
     sm = parse_text(doc, manuscript_id="rd")
     assert "results" in [s.name for s in sm.sections]
+
+
+# --- spec 0.2.0 is a re-base on the official adherence tool -------------------
+# The whole claim of version 0.2.0 is that every required element corresponds
+# one-to-one with an adherence element of de Kanter et al.'s published tool,
+# except where an element declares a `departure`. That claim is only worth
+# making if it is enforced, so these tests pin it against the tool's SHAPE
+# (element counts and D/E scope per item — structural facts, not its wording).
+
+def _tool_shape():
+    import json, pathlib
+    p = pathlib.Path(__file__).parent / "gold" / "dekanter-2026-tool-shape.json"
+    return json.loads(p.read_text())
+
+
+def test_every_element_maps_to_the_official_tool_or_declares_a_departure():
+    shape = _tool_shape()["elements_per_item"]
+    spec = load_spec("tripod-ai-0.2.0")
+    per_item: dict[str, int] = {}
+    departures: dict[str, int] = {}
+    for leaf in spec["items"]:
+        # item 2 is expanded into leaves 2.1-2.13, which together must partition
+        # the tool's single abstract item
+        key = "2" if leaf["id"].startswith("2.") else leaf["id"]
+        for e in leaf["required_elements"]:
+            if e.get("departure"):
+                departures[key] = departures.get(key, 0) + 1
+            else:
+                per_item[key] = per_item.get(key, 0) + 1
+    assert set(per_item) | set(departures) == set(shape), "item ids diverge from the tool"
+    mismatched = {k: (per_item.get(k, 0), shape[k]) for k in shape
+                  if per_item.get(k, 0) != shape[k]}
+    assert not mismatched, (
+        f"element count differs from the official tool without a declared "
+        f"departure: {mismatched}"
+    )
+
+
+def test_declared_departures_carry_a_justification():
+    spec = load_spec("tripod-ai-0.2.0")
+    found = [(e["id"], e["departure"]) for leaf in spec["items"]
+             for e in leaf["required_elements"] if e.get("departure")]
+    # 2.1's four elements (the tool scores that requirement on the title only)
+    # and 20b's missing-data element (the item text names it; Kuijten scores it)
+    assert {i for i, _ in found} == {"2.1.e1", "2.1.e2", "2.1.e3", "2.1.e4", "20b.e4"}
+    for eid, why in found:
+        assert len(why.split()) >= 12, f"{eid}: departure needs a real justification"
+
+
+def test_element_kind_follows_the_tools_na_rule():
+    # A conditional element must name the condition that brings it into the
+    # required set; a core element must not. Enforced at load, pinned here
+    # because the re-base derives kind mechanically from whether the tool
+    # permits NA, and a hand edit could quietly break that correspondence.
+    spec = load_spec("tripod-ai-0.2.0")
+    for leaf in spec["items"]:
+        for e in leaf["required_elements"]:
+            if e["kind"] == "conditional":
+                assert e.get("trigger"), f"{e['id']} conditional without trigger"
+            else:
+                assert not e.get("trigger"), f"{e['id']} core with a trigger"
+
+
+def test_archived_spec_version_still_loads():
+    # The two archived validation runs were scored under 0.1.0. An assessment
+    # must stay re-readable under the version it was scored against.
+    old = load_spec("tripod-ai-0.1.0")
+    assert old["spec_version"] == "tripod-ai-0.1.0" and len(old["items"]) == 64
+
+
+def test_scaffold_prompt_says_how_to_submit_not_applicable():
+    # Validation run 2 lost 36 submissions to this: an assessor judging a leaf
+    # inapplicable expressed it by marking every element `not_triggered`, which
+    # is what the verdict means arithmetically and what the rules forbid, since
+    # leaves like 13, 16 and 23b have only core elements. The prompt must state
+    # the sanctioned encoding.
+    from tripod_ai_mcp.ingest import parse_text
+    sm = parse_text(FAKE_PAPER, manuscript_id="na-prompt")
+    system = build_judge_request(sm, "development")["system"]
+    assert "not_applicable_condition" in system
+    assert "EMPTY" in system or "empty" in system
+    assert "not_triggered" in system
+

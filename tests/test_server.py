@@ -20,10 +20,13 @@ Discussion
 The model needs external evaluation before use.
 """
 
-# Every fixture declares a development study: 60 of the 64 leaves apply, and
-# the 4 evaluation-only leaves come back as excluded rather than scored.
+# Every fixture declares a development study, so the evaluation-only leaves come
+# back as excluded rather than scored. Derived from the spec rather than pinned:
+# the count is a property of the D/E tags, and re-basing on the official
+# adherence tool moved leaf 16 to E, which changed it from 60 to 59.
 STUDY_TYPE = "development"
-N_LEAVES = 60
+from tripod_ai_mcp.spec import load_spec as _load_spec, leaves_for_study_type as _lfst
+N_LEAVES = len(_lfst(_load_spec(), STUDY_TYPE))
 QLEAF = "5b"  # dates of participant data — quotable from FAKE above
 QUOTE = "Data were collected between January 2015 and December 2020"
 
