@@ -165,9 +165,11 @@ pass-1 scorer idiosyncrasy.
    All three element fixes landed with it: leaf `15`'s trigger, `5a.e3`
    unconditional, `11.e1` deleted as a double count of `20b.e2`.
 
-1. **Human adjudication of the 74 definitional cells.** Two model passes
+1. **Human adjudication of the 72 definitional cells.** Two model passes
    agreeing is not the same as being right, and this is the last thing between
-   the instrument and a defensible published rate.
+   the instrument and a defensible published rate. Worksheet ready at
+   `../../zamagni-corpus/adjudication/definitional-cells.{md,csv}` — grouped by
+   leaf, because settling a leaf usually settles every paper under it.
 2. **One sentence in the scaffold prompt** on how to submit `not_applicable`,
    with a test asserting the prompt says it.
 3. The remaining 11 corpus papers; `9c`, `12d`, `13`, `23b` still rest on n=2–6.
