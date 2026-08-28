@@ -14,6 +14,74 @@ it are TRIPOD+AI's own.
 
 ---
 
+## 2026-08-27 · Adjudication needs a FOURTH answer: "neither"
+The worksheet first offered three verdicts per cell - the instrument is right,
+the reference review is right, both are defensible. Adjudicating leaf `21`
+showed that is not enough. On Kuhle the instrument said `partial`, the review
+said `not_reported`, and the correct answer is arguably `reported`: neither side
+had it. With only three options that cell would have been recorded as a
+difference of definition when it is actually an instrument defect.
+
+`neither` now exists, and choosing it asks for the verdict that SHOULD have
+applied. The distinction is load-bearing for the headline claim:
+
+- an `instrument` / `reference` / `both` cell is a difference of DEFINITION and
+  belongs in the disagreement rate, documented;
+- a `neither` cell is a BUG and belongs in a bug list, not in a rate.
+
+**The attribution analysis cannot tell them apart, and this is its limit.** It
+classifies a cell as definitional when both blind passes agree with each other
+and differ from the gold coding — but two passes of the same rubric sharing a
+blind spot agree exactly as reliably as two passes being right. Reproducibility
+is not correctness. FINDINGS says so in as many words; leaf 21 is that sentence
+biting. **Status: done.** Consequence: the "87% of disagreement is definitional"
+headline must be RECOMPUTED from the finished adjudication rather than carried
+over from the run-3/run-4 attribution.
+
+## 2026-08-27 · What one adjudicated leaf found: three defects, one pattern
+Leaf `21` (participants and outcome events per analysis) was the first leaf
+adjudicated, and it produced more than a verdict:
+
+- **Evidence filed under the wrong element.** On `08_pini_2021` the scorer cited
+  "160 healthy and 102 late IUGR fetuses" as evidence that PARTICIPANTS were
+  reported, while marking the outcome-events element absent — the event count is
+  inside the sentence it quoted. Same shape on `17_taeidi_2023` ("712 women …
+  out of 8,888"). The verdict survives; the rationale does not, and the rationale
+  is what a reader of the render sees.
+- **A trigger firing on the wrong outcome type.** `10_tao_2021` predicts
+  birthweight, a continuous outcome. `21.e2` triggers only for binary,
+  categorical or time-to-event outcomes, so it should have read `not_triggered`
+  and the leaf `reported`.
+- **"Recoverable" credited asymmetrically.** The instrument accepts a total plus
+  a split ratio as stating per-partition participant counts, then refuses a total
+  plus an outcome percentage as stating event counts. One arithmetic, two
+  answers, inside a single cell.
+
+**Status: found, NOT fixed.** All three are recorded in STATUS under the
+adjudication section. The general lesson for the remaining 64 cells: check
+whether the cited evidence actually supports the element it is filed under, and
+whether conditional triggers match the study's outcome type, before treating a
+disagreement as definitional.
+
+## 2026-08-27 · The adjudication worksheet is a self-publishing artifact
+The 72 cells are adjudicated in a published Artifact that saves decisions by
+publishing new versions of ITSELF (`artifact` capability), rather than in
+browser storage: the record has to survive a device change and be shareable, and
+`localStorage` is neither.
+https://claude.ai/code/artifact/7d7286e1-8ad6-4ddf-a7f4-a8213d9cd9b4
+
+Consequences a future session must know:
+- **Any local copy is stale within seconds of the user clicking.** Always read
+  the live artifact (`action: "read"`) before republishing it, and merge; never
+  publish a remembered copy.
+- The decisions are mirrored into
+  `../../zamagni-corpus/adjudication/definitional-cells.csv` and
+  `decisions-backup.json`. The artifact is authoritative; those are snapshots.
+- The page rebuilds itself from constants and the state JSON, never from the
+  live DOM, so progress numbers cannot be baked into a saved version.
+
+**Status: in use, 8 of 72 cells adjudicated.**
+
 ## 2026-08-24 · The provenance stamp now binds the VERDICTS, not just the inputs
 Found by validation runs 3 and 4, which scored the same nine papers under the
 same spec, reached different verdicts, and produced **identical stamps on all

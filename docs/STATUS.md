@@ -1,29 +1,26 @@
 # Status & handoff
 
-Snapshot for picking the project back up cold. Last updated 2026-08-24.
+Snapshot for picking the project back up cold. Last updated 2026-08-27.
 
 ## Where this is
 
 **Spec 0.2.0 is a RE-BASE on the official TRIPOD+AI adherence tool (de Kanter et
 al. 2026): 131 of its 136 elements correspond one-to-one with that tool's, and
-the correspondence is enforced by tests. Four validation runs done: two under the
-superseded 0.1.0, two under 0.2.0. **Test-retest between independent blind
-scorers is 0.966** (505 cells) and 89% of the residual disagreement with the
-human reference review is definitional rather than noise. Not published
-anywhere.**
+the correspondence is enforced by tests. Four validation runs done — two under
+the superseded 0.1.0, two under 0.2.0. Test–retest between independent blind
+scorers is 0.966 (505 cells); 87% of the residual disagreement with the human
+reference review is reproduced by an independent scorer rather than being noise.
+Human adjudication of those 72 cells is UNDERWAY: 8 done, 64 to go. Not
+published anywhere.**
 
-Forked from `target-mcp` on 2026-08-24 and retargeted to TRIPOD+AI. The spec is
-authored, the study-type gate and element-grid enforcement work, the full tool
-surface round-trips to a stamped artifact, and 81 tests pass.
+Forked from `target-mcp` on 2026-08-24 and retargeted to TRIPOD+AI. 81 tests
+pass (`.venv/bin/python -m pytest tests/ -q`).
 
-- **Not on GitHub.** No remote configured; `git init` was run, nothing pushed.
+- **Not on GitHub.** No remote configured; three commits local only.
 - **Not on PyPI.** `pyproject.toml` says `tripod-ai-mcp` 0.1.0; never built.
 - **Not in the MCP registry.** `server.json` is filled in but unpublished.
-- **Registered locally (2026-08-24).** `~/.claude.json` now lists
-  `tripod-ai-checklist` alongside `target-checklist` and `dag-studio`; a real
-  stdio handshake against the registered command returns all 11 tools. A session
-  loads MCP servers at startup, so it appears in sessions started after
-  registration.
+- **Registered locally** as `tripod-ai-checklist` in `~/.claude.json`; verified
+  by a real stdio handshake returning all 11 tools.
 
 ## What is built
 
@@ -31,29 +28,66 @@ surface round-trips to a stamped artifact, and 81 tests pass.
 |---|---|
 | Spec (`specs/tripod-ai-0.2.0.yaml`) | 64 leaves, 136 required elements, re-based on the official adherence tool; 0.1.0 retained and still loadable |
 | Study-type gate | `development` 59 / `evaluation` 54 / `both` 64; declared, never inferred |
-| Element grid + derived verdict | enforced; contradictions rejected with actionable messages |
+| Element grid + derived verdict | enforced; contradictions rejected. 26 leaves are BINARY |
+| Provenance stamp | binds spec, text, prompt, model AND a digest of the verdicts |
 | Ingestion | inherited; heading vocabulary extended; 3 TRIPOD structural detectors |
 | Renders (md / html / docx) | working, stamped `TPD-…`, 8 TRIPOD checklist sections |
-| Corpus + validation tools | run twice on real data; see `../../zamagni-corpus/FINDINGS.md` |
+| Corpus + validation tools | run four times; see `../../zamagni-corpus/FINDINGS.md` |
 | Fan-out skill | `.claude/skills/tripod-ai-checklist-fanout/` |
-| Tests | 81 passing (`.venv/bin/python -m pytest tests/ -q`) |
+| Tests | 81 passing |
 
-## Proof it works end to end
+## THE ADJUDICATION IS THE LIVE TASK — start here
 
-A hand-scored synthetic development study (a plausible NELA 30-day mortality
-model) round-trips through `parse_manuscript` → `assess_manuscript` →
-`submit_scaffold_verdicts` to a stamped HTML/Markdown artifact:
+72 cells where BOTH 0.2.0 blind passes agreed with each other and differed from
+Zamagni et al.'s human coding. Scorer noise is excluded by construction, so each
+one is either a real difference of definition or a defect both passes share.
 
-```
-STAMP: TPD-002CB0E7A3AC
-29 reported · 16 partial · 7 not reported · 8 N/A · 4 out of scope
-applicable 60 · denominator 52 · 55.8% fully reported
-unresolved evidence: none · off-section abstract evidence: none
-```
+**Worksheet (live, decisions save into it):**
+https://claude.ai/code/artifact/7d7286e1-8ad6-4ddf-a7f4-a8213d9cd9b4
 
-55.8% on a deliberately well-written paper sits sensibly above Kuijten's 45%
-median for real orthopaedic ML papers, which is the only sanity check available
-until Phase 2.
+Four options per cell: `instrument` (its reading is right — record the
+difference and keep it), `reference` (the review is right — the spec changes),
+`both` (genuinely ambiguous), `neither` (BOTH are wrong — pick the verdict that
+should have applied; these are instrument DEFECTS and belong in a bug list, not
+in a disagreement rate).
+
+**Progress: 8 of 72. Leaf `21` is complete** — 7 `instrument`, 1 `neither`
+(`19_vasilache_2024`, whose corrected verdict was not filled in and should be).
+
+The same data lives three places, in this order of authority:
+1. the artifact (what the user is editing)
+2. `../../zamagni-corpus/adjudication/definitional-cells.csv` — merged copy,
+   columns `adjudication`, `corrected_verdict`, `note`
+3. `../../zamagni-corpus/adjudication/decisions-backup.json` — raw state dump
+
+**To resume: read the artifact's `id="state"` JSON** (Artifact tool,
+`action: "read"`, that URL), then re-run the merge that produced the CSV. Do NOT
+republish the artifact without re-reading first — the page publishes new versions
+of itself every time a decision is recorded, so any local copy goes stale within
+seconds of the user clicking.
+
+## Leaf-21 bugs found while adjudicating — FIX THESE
+
+Adjudicating one leaf surfaced three defects. They are not hypothetical; each was
+confirmed against the source text:
+
+1. **Evidence-selection defects on `08_pini_2021` and `17_taeidi_2023`.** The
+   scorer cited a sentence containing the outcome-event count as evidence that
+   PARTICIPANTS were reported, then marked the events element absent. Pini's own
+   quote reads "160 healthy and 102 late IUGR fetuses"; Taeidi's reads "712 women
+   … out of 8,888". The verdict `partial` may still be right (per-analysis counts
+   genuinely are not given) but the RATIONALE is wrong and would mislead a reader
+   of the render. The user adjudicated both `instrument`, endorsing the verdict,
+   not the reasoning.
+2. **Trigger fires on a continuous outcome — `10_tao_2021`.** Leaf `21.e2`
+   triggers unless the outcome is continuous. Tao predicts BIRTHWEIGHT, a
+   continuous outcome, so the element should read `not_triggered` and the leaf
+   `reported`. It scored `partial`.
+3. **"Recoverable" is applied asymmetrically.** The instrument credits `21.e1`
+   from a total plus a split ratio (arithmetic), then refuses `21.e2` from a
+   total plus an outcome percentage (the same arithmetic). Whatever rule is
+   chosen, it must apply to both elements — and the same question governs Tao
+   (80/20), Taeidi (70/30), Pini (60/40) and Li (2:8).
 
 ## Phase 2 — the record
 
@@ -143,40 +177,29 @@ pass-1 scorer idiosyncrasy.
 
 ## Next, in order
 
-0. ~~**Re-base the spec on the official adherence tool**~~ **DONE** — spec
-   0.2.0 shipped, runs 3 and 4 re-scored against it, numbers in
-   `../../zamagni-corpus/FINDINGS.md`. What follows is the remaining path to
-   release, in order.
+Everything before this point is done. This is the remaining path to release.
 
-0b. ~~**Bind the provenance stamp to the verdicts.**~~ **DONE** — the basis now
-   covers the model and a digest of the assessment content (verdicts, element
-   statuses, rationales, evidence quotes), excluding the timestamp so identical
-   content still stamps identically. Stamp collisions between runs 3 and 4 went
-   from 9/9 to 0/9; all 36 archived artifacts were re-rendered. Stamps issued
-   before this change are void.
-
-~~0-old. Re-base the spec on the official adherence tool** (de Kanter et al. 2026,
-   J Clin Epidemiol 112118 — 37 items, 136 elements, by the TRIPOD+AI authors).
-   This supersedes the two fixes below and is the single highest-value change:
-   it converts the server from a defensible reading of the guideline into an
-   executable implementation of the published tool. Ship spec **0.2.0**.
-   Not open access — map and cite, never copy.
-   (de Kanter et al. 2026 — 37 items, 136 elements, by the TRIPOD+AI authors).~~
-   All three element fixes landed with it: leaf `15`'s trigger, `5a.e3`
-   unconditional, `11.e1` deleted as a double count of `20b.e2`.
-
-1. **Human adjudication of the 72 definitional cells.** Two model passes
-   agreeing is not the same as being right, and this is the last thing between
-   the instrument and a defensible published rate. Worksheet ready at
-   `../../zamagni-corpus/adjudication/definitional-cells.{md,csv}` — grouped by
-   leaf, because settling a leaf usually settles every paper under it.
-2. **One sentence in the scaffold prompt** on how to submit `not_applicable`,
-   with a test asserting the prompt says it.
-3. The remaining 11 corpus papers; `9c`, `12d`, `13`, `23b` still rest on n=2–6.
-4. A human adjudicator on the 54 definitional cells. Two model passes agreeing is
-   not the same as being right.
-5. Publish (GitHub → PyPI → MCP registry), following the `target-mcp` launch
-   entry in DECISIONS.
+1. **Finish the adjudication — 64 cells left.** See the section at the top. The
+   leaf order in the worksheet is by cell count, so the next five leaves
+   (`25` 8, `20a` 7, `15` 6, `11` 6, `27c` 5) clear 32 more.
+2. **Fix the three leaf-21 defects** listed above, and check the same three
+   patterns on every other leaf before re-scoring: evidence that supports a
+   different element than the one it is filed under, triggers firing on the
+   wrong outcome type, and "recoverable" being credited asymmetrically.
+3. **Re-score after any spec change**, both passes, and recompute. A spec change
+   invalidates the archived runs for comparison purposes; 0.1.0 and 0.2.0 both
+   stay loadable precisely so old assessments remain readable.
+4. **Rewrite the FINDINGS headline if the adjudication warrants it.** "87% of
+   disagreement is definitional" assumes the reproducible cells are definitional.
+   Every `neither` decision moves a cell out of that column and into a bug list,
+   so the sentence must be recomputed from the finished adjudication, not
+   asserted from the run-3/run-4 attribution.
+5. **Then publish** (GitHub → PyPI → MCP registry), following the `target-mcp`
+   launch entry in DECISIONS. The README must carry the strictness caveat: rates
+   from this instrument are NOT interchangeable with rates published by human
+   reporting reviews — it is systematically stricter, in a known direction, on
+   requirements a reviewer can infer from context.
+6. The remaining 11 corpus papers; `9c`, `12d`, `13`, `23b` still rest on n=2–6.
 
 ## THE JUDGEMENT CALL TO PRESERVE
 
@@ -236,3 +259,22 @@ the one that genuinely needs fixing.
   must match the ingested form, run-together and all. Prefer publisher XML over
   PDF wherever it exists - 8 of the 9 corpus papers were taken as JATS XML for
   exactly this reason.
+
+- **An artifact that publishes itself must emit the placeholder it renders
+  INTO, not the rendered result.** The adjudication worksheet renders its
+  masthead into `<div id="mast">`; its first self-published version emitted the
+  rendered masthead instead, so the next load found no `#mast`, threw on
+  `null.outerHTML`, and showed a blank page under a correct header. Any
+  self-reproducing page needs a round-trip test: rebuild the document from what
+  the page would publish, re-extract its parts, and assert they are identical.
+- **Never regex over a file that contains its own template.** Patching the
+  worksheet's state block with
+  `re.sub(r'(<script ... id="state">).*?(</script>)', ...)` matched a SECOND
+  time inside the page's own `buildDoc()` template string and ate every
+  function after it. The file looked fine and was 60% gone. Use indexed,
+  count-asserted string replacement on generated files.
+- **Supplementary material was audited and is NOT a live limitation for this
+  corpus** — eight of nine papers have no supplements at all (Europe PMC
+  `hasSuppl=N`, Crossref for the ninth), and Kuhle's eleven files are ROC
+  figures plus tuning and AUC tables carrying no counts, no model and no code.
+  Re-check for any new corpus; do not assume it carries over.
