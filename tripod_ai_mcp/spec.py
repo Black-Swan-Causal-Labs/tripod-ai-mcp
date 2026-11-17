@@ -10,7 +10,7 @@ import yaml
 
 EXPECTED_LEAF_COUNT = 64
 EXPECTED_ITEM_COUNT = 27
-DEFAULT_VERSION = "tripod-ai-0.2.0"
+DEFAULT_VERSION = "tripod-ai-0.2.1"
 # 0.1.0 stays loadable: the archived validation runs in ../zamagni-corpus
 # reference it, and an assessment must always be re-readable under the spec
 # version it was scored against.

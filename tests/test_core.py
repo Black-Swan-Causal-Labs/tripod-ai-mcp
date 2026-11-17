@@ -595,6 +595,18 @@ def test_prompt_hash_stable():
     assert r1["prompt_hash"].startswith("sha256:")
 
 
+def test_prompt_carries_leaf21_adjudication_rules():
+    # The three rules leaf-21 adjudication found missing (DECISIONS 2026-10-09).
+    # They are cross-leaf, so they live in the prompt, not in one leaf's notes.
+    sm = parse_text(FAKE_PAPER, manuscript_id="fake-1")
+    system = build_judge_request(sm, "development")["system"]
+    assert "Evidence must cohere with the grid" in system
+    assert "EXACT" in system and "whole number" in system
+    # 2026-11-17: stratification no longer rescues an inexact product
+    assert "does NOT change this" in system
+    assert "judged per analysis" in system and "SGA/AGA/LGA" in system
+
+
 def test_citation_from_jats_builds_apa():
     from tripod_ai_mcp.retrieve import citation_from_jats
     xml = b"""<article>
@@ -1190,3 +1202,51 @@ def test_provenance_exposes_the_content_digest():
     a = _assessment_for_stamp_tests()
     prov = provenance(a)
     assert prov["content_sha256"] == content_digest(a) and len(prov["content_sha256"]) == 64
+
+
+# --- spec 0.2.1: four corrections from the 2026-10-09 adjudication -----------
+# Each change is pinned so a later edit cannot quietly reopen the defect the
+# adjudication found. Element counts must not move: 0.2.1 stays one-to-one with
+# the official tool, so the 0.2.0 correspondence tests are re-run against it.
+
+def test_spec_021_keeps_the_tool_correspondence():
+    for name in ("tripod-ai-0.2.0", "tripod-ai-0.2.1"):
+        a = load_spec(name)
+        assert len(a["items"]) == 64
+        assert sum(len(l["required_elements"]) for l in a["items"]) == 136
+    old = {e["id"]: e["kind"] for l in load_spec("tripod-ai-0.2.0")["items"]
+           for e in l["required_elements"]}
+    new = {e["id"]: e["kind"] for l in load_spec("tripod-ai-0.2.1")["items"]
+           for e in l["required_elements"]}
+    assert old == new, "0.2.1 changed an element id or kind"
+
+
+def _leaf021(i):
+    return {l["id"]: l for l in load_spec("tripod-ai-0.2.1")["items"]}[i]
+
+
+def test_spec_021_item11_imputation_details_only_for_multiple_imputation():
+    els = {e["id"]: e for e in _leaf021("11")["required_elements"]}
+    for eid in ("11.e2", "11.e3", "11.e4"):
+        assert els[eid]["trigger"] == "multiple imputation was used"
+    assert "moving-average" in _leaf021("11")["assessor_notes"]
+
+
+def test_spec_021_item23a_note_no_longer_calls_bare_estimates_partial():
+    note = _leaf021("23a")["assessor_notes"]
+    assert "the dominant pattern - point estimates without intervals" not in note
+    assert "fail e1 and e3" in note
+
+
+def test_spec_021_item5b_delivery_window_states_end_of_followup():
+    assert "DELIVERY date" in _leaf021("5b")["assessor_notes"]
+
+
+def test_spec_021_item27c_next_step_must_name_population_design_or_readiness():
+    note = _leaf021("27c")["assessor_notes"]
+    assert "method exploration" in note and "new outcomes" in note
+
+
+def test_default_spec_is_021():
+    from tripod_ai_mcp.spec import DEFAULT_VERSION
+    assert DEFAULT_VERSION == "tripod-ai-0.2.1"

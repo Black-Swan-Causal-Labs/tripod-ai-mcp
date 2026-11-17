@@ -141,6 +141,15 @@ Tell them, in these words:
   element, so `partial` is impossible. Their rubrics say so.
 - **Abstract leaves are scored on the abstract alone.** Quote from inside it.
 - **Quotes must be character-for-character** from the manuscript.
+- **Evidence must cohere with the grid.** If a quote contains what an element
+  marked `absent` asks for, the rationale must say why it does not count.
+- **Recoverable means exact arithmetic** (total × stated split; % × stated
+  denominator), applied identically to every element, and only when the result
+  is a whole number. Expected per-partition event counts never count, even
+  when the split was stratified on the outcome.
+- **Outcome-type triggers are per analysis.** A categorical analysis derived
+  from a continuous prediction (birthweight → SGA/AGA/LGA) still triggers the
+  event-count elements.
 - Judge completeness of REPORTING, not methodological quality.
 
 ## Step 5 — Merge with integrity checks (you) — DO NOT SKIP

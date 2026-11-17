@@ -121,21 +121,37 @@ text. If that licence is confirmed, populating `OFFICIAL_TEXT` in
 
 ## Validation status
 
-**Not yet validated against the gold standard.** The instrument produces a
-scientific claim ("X% of prediction model studies report item Y"), so it has to
-be validated as a measurement instrument before any corpus run is reportable.
-Two reference datasets are available and neither has been run yet:
+Validated against human reference coding on a small corpus. **Read the caveats
+before quoting any rate.**
 
-- **Cell-level** — Zamagni et al. (*Am J Obstet Gynecol MFM* 2026;8:101862)
-  Table 3 is a 20-paper × 38-leaf matrix on a 1–4 Likert scale with explicit
-  N/A. Eight of those leaves are constant at the floor across all 20 papers, so
-  kappa is undefined there and Gwet's AC1 is the statistic to read.
-- **Aggregate** — Kuijten et al. (*J Clin Epidemiol* 2026;199:112438) report
-  per-section completeness across 93 studies, usable as a calibration check.
+- **Reproducibility.** Two independent blind scorers agree on 0.966 of cells
+  (505 cells, 9 papers, spec 0.2.0).
+- **Structural fidelity.** 131 of the spec's 136 required elements correspond
+  one-to-one with the guideline authors' own adherence tool (de Kanter et al.,
+  *J Clin Epidemiol* 2026), and tests enforce that. The other five carry written
+  justifications.
+- **Against the reference review** (Zamagni et al., *Am J Obstet Gynecol MFM*
+  2026;8:101862, Table 3): raw agreement about 0.68, specificity 0.93,
+  sensitivity 0.54 for "fully reported".
+- **What the disagreement is.** All the cells where both scorers agreed with each
+  other but not with the reviewers were adjudicated by a human. Of the 83
+  disagreements:
+  - 72% are deliberate differences of definition;
+  - 14% are instrument errors, and spec 0.2.1 fixes all 7 that it targets;
+  - 13% are scorer noise.
 
-`build_coding_sheet` and `validate_against_gold` exist for this and are tested,
-but no agreement figures have been computed. Do not quote rates from this
-instrument until they have.
+**Strictness caveat.** This instrument is **stricter than human reviewers**. It
+requires every element of an item, in the way the official adherence tool does,
+so "partial" is common where a reviewer would have given credit. Its completeness
+rates will run lower than published reviews, and that is by design, not a fault.
+The validation rests on 9 papers from one clinical area (fetal growth) and one
+model family. Do not quote corpus rates from it as findings about the literature
+until it has been run on a broader corpus.
+
+Full numbers: `zamagni-corpus/FINDINGS.md` (kept outside this repository,
+because the corpus papers are third-party copyrighted articles).
+`build_coding_sheet` and `validate_against_gold` reproduce the agreement
+statistics.
 
 ## Attribution
 

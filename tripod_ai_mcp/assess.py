@@ -32,7 +32,7 @@ from .spec import (load_spec, leaves_for_study_type, evidence_sections,
 DEFAULT_JUDGE_MODEL = os.environ.get("TRIPOD_JUDGE_MODEL", "claude-sonnet-5")
 JUDGE_TEMPERATURE = 0.0
 MAX_OUTPUT_TOKENS = 16000
-PROMPT_TEMPLATE_VERSION = "tripod-ai-judge-prompt/0.1.0"
+PROMPT_TEMPLATE_VERSION = "tripod-ai-judge-prompt/0.2.1"
 
 _SUBMIT_TOOL_NAME = "submit_tripod_ai_assessment"
 
@@ -152,7 +152,29 @@ assessor applying the same element definitions would produce the same verdict.
 10. rationale: one to three sentences, naming which elements are missing when \
 the verdict is `partial`. That is the sentence a reader uses, so make it \
 specific.
-11. Assess every leaf listed; return them in the same order.
+11. Evidence must cohere with the grid. Before marking an element `absent`, \
+re-read your own quotes: if one of them contains what that element asks for \
+(an event count, a follow-up time, a threshold), either mark the element \
+`present` or say in the rationale exactly why that content does not discharge \
+it (for example: the count is given overall but not for each analysis). Do not \
+cite a passage as evidence for one element while silently ignoring that it \
+also bears on another.
+12. A number counts as stated if it is written out OR follows by EXACT \
+arithmetic from figures the manuscript states: a total times a stated split \
+ratio, or a percentage of a stated denominator, gives a count ONLY if the \
+result is a whole number. A product that needs rounding (5,759 x 0.8) is an \
+approximation, not a stated count. Overall events times a split ratio is an \
+EXPECTED value and does not count - and a split stated to be stratified on the \
+outcome does NOT change this: stratification makes the per-partition event \
+counts approximately proportional, not stated. Apply this one rule to every element in every leaf - never \
+credit a derivation for one element and refuse the same derivation for another.
+13. Outcome-type triggers ("rather than continuous", "the outcome is not \
+continuous") are judged per analysis. If ANY analysis the study reports uses a \
+binary, categorical or time-to-event outcome - including categories derived \
+from a continuous prediction, such as birthweight classified as SGA/AGA/LGA - \
+the element is triggered for that analysis. It is `not_triggered` only when \
+every reported analysis has a continuous outcome.
+14. Assess every leaf listed; return them in the same order.
 
 Checklist leaves to assess ({len(leaves)} of {len(spec['items'])}; spec \
 {spec['spec_version']}; study type {study_type}):

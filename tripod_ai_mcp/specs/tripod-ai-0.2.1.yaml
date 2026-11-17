@@ -1,0 +1,3505 @@
+# TRIPOD+AI checklist — operationalized specification, v0.2.1
+#
+# 0.2.1 (2026-11-17) - four corrections found by human adjudication of the 72
+# definitional cells (zamagni-corpus/adjudication, decided 2026-10-09). Element
+# COUNTS are unchanged, so the one-to-one correspondence with the tool holds:
+#   11   e2-e4 trigger narrowed to MULTIPLE imputation, as in the official tool
+#        (single fills - mean, regression, moving-average substitution - are
+#        named under e1 and leave e2-e4 not applicable).
+#   23a  assessor note corrected: bare point estimates fail e1 and e3; they are
+#        `partial` only if another element (calibration) is met. The grid
+#        already matched the tool; the note contradicted it.
+#   5b   a window defined by DELIVERY (or outcome) date, with follow-up ending
+#        at that event, states the end of follow-up: e3 is present.
+#   27c  a qualifying next step must name a population or setting, a study
+#        design, or a readiness judgement; method exploration and new outcomes
+#        for the same predictors do not qualify.
+#
+# RE-BASED on the official adherence tool:
+#   de Kanter E, Kaul T, Heus P, de Groot TM, Kuijten RH, Reitsma JB,
+#   Collins GS, Hooft L, Moons KGM, Damen JAA. Adherence to TRIPOD+AI guideline:
+#   an updated reporting assessment tool. J Clin Epidemiol 2026;112118.
+#
+# Every required element in this file corresponds one-to-one with an adherence
+# element of that tool, in its order, EXCEPT where an element carries an explicit
+# `departure:` key giving its justification. The tool is not open access: its
+# wording is NOT reproduced here. Each element is re-expressed in our own words,
+# and this file is not a substitute for either the tool or the published
+# checklist.
+#
+# Source guideline (attribution):
+#   Collins GS, Moons KGM, Dhiman P, et al. TRIPOD+AI statement: updated
+#   guidance for reporting clinical prediction models that use regression or
+#   machine learning methods. BMJ 2024;385:e078378.
+#   Checklist and expanded checklist: https://www.tripod-statement.org/
+#
+# The tool has 52 lettered items. This file carries 64 leaves because item 2
+# (Abstract) is expanded into its 13 constituent leaves 2.1-2.13, whose elements
+# exactly partition the tool's 18 abstract elements — so an item-2 roll-up
+# reproduces the tool's item-2 score, while a reader still sees WHICH abstract
+# requirement failed. `item_no` groups leaves back to the published item.
+#
+# core vs conditional is read off the tool, not judged: an element the tool
+# scores Y/N is `core`; one it permits to be NA is `conditional` and carries the
+# `trigger` under which it is required.
+
+spec_version: tripod-ai-0.2.1
+guideline_scope: 'Studies developing, or evaluating the performance of, a multivariable
+  clinical prediction model for individual diagnosis or prognosis, whether built with
+  regression or with machine learning methods. TRIPOD+AI supersedes TRIPOD 2015. Out of
+  encoded scope, and not to be assessed with this spec: studies whose subject is a large
+  language model (use TRIPOD-LLM), studies reporting only clustered/IPD-heterogeneity
+  models (see TRIPOD-Cluster), and prediction model systematic reviews (see TRIPOD-SRMA).
+
+  '
+e_e_status: published
+verdict_vocabulary:
+- reported
+- partial
+- not_reported
+- not_applicable
+verdict_rule: 'Determine the leaf''s required element set: all `core` elements, plus each
+  `conditional` element whose `trigger` holds for this manuscript. A conditional element
+  whose trigger does not hold drops out of the set and neither helps nor hurts. Then:
+  `reported` if every element in the set is addressed with enough detail that a reader
+  could act on it; `partial` if at least one but not all are; `not_reported` if none are.
+  This mirrors the all-elements-present rule used by Kuijten et al. (J Clin Epidemiol
+  2026;199:112438), who scored an item `reported` only when all of its elements were explicitly
+  present - with the difference that `partial` is retained here as a distinct verdict
+  rather than collapsed into "not reported".
+
+  '
+evidence_policy: 'A verdict of `reported` or `partial` must carry at least one verbatim
+  evidence quote resolvable to a span in the source document. `not_reported` and `not_applicable`
+  carry no evidence spans; `not_applicable` must state the applicability condition invoked.
+  Leaves whose `section` is `abstract` must resolve their evidence INSIDE the abstract:
+  the abstract is a self-contained reporting unit under TRIPOD+AI, so content that appears
+  only in the body does not satisfy an abstract leaf.
+
+  '
+external_resource_policy: 'Several leaves (18c-18f, 22, 12g) are satisfiable by pointing
+  at an artifact outside the manuscript - a repository, a protocol, a registration, a
+  model object or API. The server cannot fetch or verify those artifacts. Score such a
+  leaf on whether the pointer is SPECIFIC and RESOLVABLE (a URL, DOI, accession, registration
+  number, or a named repository with retrieval conditions), not on the contents of what
+  it points to. A bare promise ("data available on reasonable request", "code available
+  from the authors") is not a resolvable pointer and does not satisfy the element. Every
+  render states this limitation.
+
+  '
+study_type_rubric: '`study_type` must be one of development | evaluation | both, and it
+  sets the denominator, so a misclassification corrupts every downstream rate. Encoded
+  from Kuijten et al. (J Clin Epidemiol 2026;199:112438), whose definition is the one
+  both reference reviews applied: DEVELOPMENT - the study fits model parameters to data,
+  whether or not it also assesses performance internally. EVALUATION - the study assesses
+  the performance of an already-specified model in data that differ in time, centre, or
+  population, OR evaluates a previously published model. Multicentre registry data qualify
+  ONLY when internal-external cross-validation was performed. NOT evaluation - a random
+  hold-out partition, bootstrapping, or k-fold cross-validation within a single dataset.
+  These are INTERNAL validation and belong to a development study; a train/test split
+  alone never makes a study an evaluation study. BOTH - the study develops a model and
+  also evaluates it (its own or another''s) under the evaluation definition above. A `both`
+  study is scored against the union of the D and E leaves, matching how the reference
+  reviews counted such studies in both groups.
+
+  '
+items:
+- id: '1'
+  item_no: 1
+  label: 'Title: study type, target population, and predicted outcome'
+  section: title
+  element: title_identification
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The title on its own tells a reader, or a reviewer screening search results,
+    that a multivariable prediction model is at issue, whether the work builds one or
+    measures how well one performs, who the model is meant for, and what it predicts.
+
+    '
+  required_elements:
+  - id: 1.e1
+    kind: core
+    text: 'The title carries wording that marks the study as building a model, as assessing
+      how a model performs, or as doing both - development, derivation, evaluation, validation
+      or any equivalent term.
+
+      '
+  - id: 1.e2
+    kind: core
+    text: 'The title names its subject with a term that identifies it as a prediction
+      instrument, such as prediction, risk prediction, prediction model, risk model, prognostic
+      model, prognostic index, risk score or a comparable phrase.
+
+      '
+  - id: 1.e3
+    kind: core
+    text: 'The title states the target population.
+
+      '
+  - id: 1.e4
+    kind: core
+    text: 'The title states the outcome the model is meant to predict.
+
+      '
+  signal_terms:
+  - prediction model
+  - predicting
+  - development
+  - validation
+  - machine learning
+  - risk
+  assessor_notes: 'Judge the title text only; wording that appears solely in the abstract
+    earns no credit. Synonyms satisfy elements 1 and 2 - the exact vocabulary is not required.
+    reported: all four present, i.e. a study-type word, a prediction-instrument term,
+    the population and the outcome. partial: one to three present, the common pattern
+    being a title that names an algorithm and an outcome but drops either the development/evaluation
+    framing or the population. not_reported: none of the four is recoverable from the
+    title.
+
+    '
+- id: '2.1'
+  item_no: 2
+  label: 'Abstract: study type, target population, and predicted outcome'
+  section: abstract
+  element: abstract_title_identification
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The abstract, read alone, lets a reader tell that this is a study developing
+    or evaluating a multivariable prediction model, for whom the model is intended, and
+    which outcome it predicts.
+
+    '
+  required_elements:
+  - id: 2.1.e1
+    kind: core
+    departure: The official tool scores these three requirements on the TITLE only, under
+      item 1, and carries no abstract counterpart - which is why the Kuijten review reports
+      a merged '1 / 2.1' row. TRIPOD+AI for Abstracts nonetheless makes it item 1 of the
+      abstract checklist, and this instrument scores the abstract as a self-contained
+      reporting unit, so the requirement is scored here as well as on the title.
+    text: 'The abstract says whether a model is being developed, evaluated, or both -
+      in those words or recognisable synonyms.
+
+      '
+  - id: 2.1.e2
+    kind: core
+    departure: The official tool scores these three requirements on the TITLE only, under
+      item 1, and carries no abstract counterpart - which is why the Kuijten review reports
+      a merged '1 / 2.1' row. TRIPOD+AI for Abstracts nonetheless makes it item 1 of the
+      abstract checklist, and this instrument scores the abstract as a self-contained
+      reporting unit, so the requirement is scored here as well as on the title.
+    text: 'The abstract identifies the object of the study as a prediction model, risk
+      model, prognostic model, risk score or equivalent.
+
+      '
+  - id: 2.1.e3
+    kind: core
+    departure: The official tool scores these three requirements on the TITLE only, under
+      item 1, and carries no abstract counterpart - which is why the Kuijten review reports
+      a merged '1 / 2.1' row. TRIPOD+AI for Abstracts nonetheless makes it item 1 of the
+      abstract checklist, and this instrument scores the abstract as a self-contained
+      reporting unit, so the requirement is scored here as well as on the title.
+    text: 'The abstract names the target population.
+
+      '
+  - id: 2.1.e4
+    kind: core
+    departure: The official tool scores these three requirements on the TITLE only, under
+      item 1, and carries no abstract counterpart - which is why the Kuijten review reports
+      a merged '1 / 2.1' row. TRIPOD+AI for Abstracts nonetheless makes it item 1 of the
+      abstract checklist, and this instrument scores the abstract as a self-contained
+      reporting unit, so the requirement is scored here as well as on the title.
+    text: 'The abstract names the outcome being predicted.
+
+      '
+  signal_terms:
+  - patients aged
+  - underwent
+  - admitted
+  - eligible
+  - inclusion criteria
+  - suspected
+  assessor_notes: 'reported: all four are recoverable from the abstract alone. partial:
+    the population and outcome are named but the development-versus-evaluation framing
+    or the prediction-model framing is missing, which is the common case. not_reported:
+    none of the four. Judge the abstract only; do not credit the title. DEPARTURE: the
+    official adherence tool scores these requirements on the title (item 1) and has no
+    abstract element for them; they are scored here because TRIPOD+AI for Abstracts makes
+    this its item 1 and the abstract is scored as a self-contained unit.
+
+    '
+- id: '2.2'
+  item_no: 2
+  label: 'Abstract: healthcare context and rationale'
+  section: abstract
+  element: abstract_background
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The abstract sets the clinical scene the model is meant to serve and says why
+    the model or models were built or put to the test.
+
+    '
+  required_elements:
+  - id: 2.2.e1
+    kind: core
+    text: 'The abstract explains the healthcare context, however briefly.
+
+      '
+  - id: 2.2.e2
+    kind: core
+    text: 'The abstract gives the reason for building the models or for measuring how
+      they perform; where more than one model is at issue, the reason covers all of them.
+
+      '
+  signal_terms:
+  - background
+  - clinical need
+  - no existing model
+  - current practice
+  - rationale
+  assessor_notes: 'reported: both a context sentence and a reason, however compressed.
+    partial: a context sentence with no reason given, or a reason with no clinical scene
+    set. not_reported: the abstract opens straight onto methods. Where several models
+    are developed or evaluated, a reason that covers only one of them leaves the second
+    element unmet.
+
+    '
+- id: '2.3'
+  item_no: 2
+  label: 'Abstract: objectives, including development vs evaluation'
+  section: abstract
+  element: abstract_objectives
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The abstract says what the study set out to do, in terms that also settle whether
+    it builds a model, measures how one performs, or does both.
+
+    '
+  required_elements:
+  - id: 2.3.e1
+    kind: core
+    text: 'The abstract states the study objectives, and the statement settles whether
+      the work is model development, model evaluation, or both.
+
+      '
+  signal_terms:
+  - aim
+  - objective
+  - we sought
+  - this study aimed
+  - develop
+  - validate
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    `partial` is unreachable and must not be returned. The tool binds the two halves into
+    one requirement, so both must hold. reported: an objective statement is present and
+    it is clear from it whether a model is being developed, evaluated, or both. not_reported:
+    no objective statement, or one that leaves development versus evaluation unsettled
+    - an aim "to predict X with machine learning" that never says whether a model is built
+    or tested fails here even though an aim was stated.
+
+    '
+- id: '2.4'
+  item_no: 2
+  label: 'Abstract: sources of data'
+  section: abstract
+  element: abstract_data_sources
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The abstract says where the data came from.
+
+    '
+  required_elements:
+  - id: 2.4.e1
+    kind: core
+    text: 'The abstract reports the source or sources of the data - for instance a prospective
+      cohort, registry data, or data collected in a trial.
+
+      '
+  signal_terms:
+  - cohort
+  - registry
+  - database
+  - electronic health records
+  - claims
+  - trial
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    `partial` is unreachable and must not be returned. reported: the source is identifiable
+    from the abstract, whether by name or by a clear type such as cohort, registry, trial
+    or routine care records. not_reported: no usable source information - a gesture such
+    as "retrospective data" or "a large dataset" names neither a source nor a type. Where
+    development and evaluation draw on different data, sources for the data actually used
+    must be recoverable.
+
+    '
+- id: '2.5'
+  item_no: 2
+  label: 'Abstract: eligibility criteria and setting'
+  section: abstract
+  element: abstract_participants
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The abstract states who was eligible for inclusion and the setting the data
+    came from.
+
+    '
+  required_elements:
+  - id: 2.5.e1
+    kind: core
+    text: 'The abstract states who was eligible to be included - for example people suspected
+      of the condition, or a defined age or risk group.
+
+      '
+  - id: 2.5.e2
+    kind: core
+    text: 'The abstract reports the setting - primary care, secondary care, the general
+      population, or an equivalent description of where the data arose.
+
+      '
+  signal_terms:
+  - primary care
+  - secondary care
+  - tertiary
+  - general population
+  - intensive care
+  - paediatric
+  assessor_notes: 'reported: both eligibility and setting are stated in the abstract.
+    partial: one of the two, most often a setting with no eligibility criteria. not_reported:
+    neither. Evidence must come from inside the abstract.
+
+    '
+- id: '2.6'
+  item_no: 2
+  label: 'Abstract: outcome and prediction time horizon'
+  section: abstract
+  element: abstract_outcome
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The abstract says what the model predicts and, when the prediction is about
+    the future, over what period.
+
+    '
+  required_elements:
+  - id: 2.6.e1
+    kind: core
+    text: 'The abstract reports the outcome, and for a prognostic model it also reports
+      the horizon over which the outcome is predicted.
+
+      '
+  signal_terms:
+  - 30-day
+  - 90-day
+  - 1-year
+  - in-hospital
+  - within
+  - mortality
+  - complication
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    `partial` is unreachable and must not be returned. The tool binds outcome and horizon
+    into one requirement. reported: the outcome is named, and for a prognostic model the
+    time horizon comes with it - a horizon carried inside the outcome wording ("30-day
+    mortality") satisfies both halves. not_reported: no outcome named, or a prognostic
+    outcome given with no horizon at all. For a diagnostic model, where prediction is
+    of current state, the horizon half does not apply and the named outcome alone satisfies
+    the element.
+
+    '
+- id: '2.7'
+  item_no: 2
+  label: 'Abstract: model type, model-building steps, internal validation'
+  section: abstract
+  element: abstract_model_methods
+  role: development-only
+  dev_eval: D
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'For a study that builds a model, the abstract says what kind of model was built,
+    how it was built, and how it was checked internally.
+
+    '
+  required_elements:
+  - id: 2.7.e1
+    kind: core
+    text: 'The abstract reports the type of model.
+
+      '
+  - id: 2.7.e2
+    kind: core
+    text: 'The abstract gives a summary of the steps by which the model was built.
+
+      '
+  - id: 2.7.e3
+    kind: core
+    text: 'The abstract reports the method of internal evaluation.
+
+      '
+  signal_terms:
+  - random forest
+  - XGBoost
+  - logistic regression
+  - neural network
+  - cross-validation
+  - bootstrap
+  - hold-out
+  assessor_notes: 'reported: all three - the model type, a summary of how it was built,
+    and the internal evaluation method. partial: one or two of the three, the common pattern
+    being algorithms named with no building summary and no internal evaluation method.
+    not_reported: none of the three. The tool allows all three to be scored not applicable
+    for a study that only evaluates an existing model; here that is carried by dev_eval
+    D, which takes the whole leaf out of scope for evaluation-only studies, so no element-level
+    trigger is used.
+
+    '
+- id: '2.8'
+  item_no: 2
+  label: 'Abstract: performance measures used'
+  section: abstract
+  element: abstract_performance_measures
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The abstract says by which measures the model was judged.
+
+    '
+  required_elements:
+  - id: 2.8.e1
+    kind: core
+    text: 'The abstract reports the measures used to assess how the model performs - discrimination,
+      calibration, clinical utility or others.
+
+      '
+  signal_terms:
+  - AUC
+  - AUROC
+  - c-statistic
+  - calibration
+  - Brier
+  - decision curve
+  - sensitivity
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    `partial` is unreachable and must not be returned. reported: at least one performance
+    measure is identifiable, whether named outright or unmistakable from a reported statistic.
+    not_reported: no measure is identifiable, including an abstract that says performance
+    was good without saying by what. Naming only discrimination satisfies this element,
+    which asks which measures were used and not whether the set was adequate.
+
+    '
+- id: '2.9'
+  item_no: 2
+  label: 'Abstract: number of participants and outcome events'
+  section: abstract
+  element: abstract_sample
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The abstract says how many people were studied and, where the outcome is something
+    that either happens or does not, how many of them had it.
+
+    '
+  required_elements:
+  - id: 2.9.e1
+    kind: core
+    text: 'The abstract reports how many participants were studied.
+
+      '
+  - id: 2.9.e2
+    kind: conditional
+    trigger: the outcome studied is not continuous
+    text: 'The abstract reports how many participants had the outcome, either as a count
+      or as a percentage given alongside the overall sample size, from which the count
+      can be worked out.
+
+      '
+  signal_terms:
+  - n =
+  - patients were included
+  - events
+  - cases
+  - incidence
+  assessor_notes: 'reported: the participant count is given, and the event count is given
+    or derivable whenever the outcome is not continuous. partial: participants counted
+    but events neither given nor derivable - the common case - or a percentage of events
+    with no sample size to recover the count from. not_reported: neither is recoverable.
+    A percentage plus the overall sample size counts as reported for the event element,
+    since the count can be derived. For a continuous outcome the event element drops out
+    and the participant count alone carries the leaf; that is the tool''s not applicable
+    case, and it turns on the outcome studied rather than on study type, which is why
+    it is a trigger here.
+
+    '
+- id: '2.10'
+  item_no: 2
+  label: 'Abstract: predictors in the final model'
+  section: abstract
+  element: abstract_predictors
+  role: development-only
+  dev_eval: D
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'For a study that builds a model, the abstract conveys which predictors the
+    final model rests on.
+
+    '
+  required_elements:
+  - id: 2.10.e1
+    kind: core
+    text: 'The abstract reports the predictors that went into the final model; a broad
+      characterisation such as everything obtainable from history and examination is enough,
+      provided a check against the main text shows the abstract does account for all of
+      the final model''s predictors.
+
+      '
+  signal_terms:
+  - predictors
+  - features
+  - variables
+  - age
+  - sex
+  - included in the final model
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    `partial` is unreachable and must not be returned. reported: the final model''s predictors
+    are conveyed, either as a list or as a broad characterisation that covers them all
+    when checked against the main text. not_reported: no usable predictor information
+    - which includes giving only how many predictors there were, or a phrase such as "clinical
+    and laboratory variables" that names none and covers nothing in particular. The tool''s
+    not applicable route for evaluation-only studies is carried here by dev_eval D, which
+    takes the leaf out of scope for them.
+
+    '
+- id: '2.11'
+  item_no: 2
+  label: 'Abstract: performance estimates with confidence intervals'
+  section: abstract
+  element: abstract_performance_results
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The abstract reports how well the model discriminated and how well it was calibrated,
+    each with the uncertainty around the estimate.
+
+    '
+  required_elements:
+  - id: 2.11.e1
+    kind: core
+    text: 'The abstract reports discrimination estimates with confidence intervals; where
+      a study covers both development and evaluation, these are given for each.
+
+      '
+  - id: 2.11.e2
+    kind: core
+    text: 'The abstract reports calibration estimates with confidence intervals; where
+      a study covers both development and evaluation, these are given for each.
+
+      '
+  signal_terms:
+  - AUC
+  - 95% CI
+  - confidence interval
+  - c-statistic
+  - calibration slope
+  - calibration-in-the-large
+  assessor_notes: 'reported: discrimination and calibration are both given as estimates
+    with confidence intervals, separately for development and for evaluation where a study
+    does both. partial: one of the two elements is met and the other is not - most often
+    discrimination with an interval and no calibration at all. not_reported: neither element
+    is met, which includes the very common pattern of a bare AUC with no interval and
+    no calibration, since an estimate without its interval does not satisfy either element.
+    The tool permits no not applicable route here, so a study reporting no calibration
+    fails that element rather than escaping it.
+
+    '
+- id: '2.12'
+  item_no: 2
+  label: 'Abstract: overall interpretation'
+  section: abstract
+  element: abstract_interpretation
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The abstract says what the main results amount to.
+
+    '
+  required_elements:
+  - id: 2.12.e1
+    kind: core
+    text: 'The abstract gives an overall interpretation of the main results; where a study
+      covers both development and evaluation, one interpretation covering both is enough
+      and separate ones are not required.
+
+      '
+  signal_terms:
+  - conclusion
+  - may help
+  - suggests
+  - demonstrates
+  - could support
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    `partial` is unreachable and must not be returned. reported: an interpretive closing
+    statement is present; a single one suffices for a study covering development and evaluation
+    both. not_reported: no conclusion, or a closing sentence that only restates a number
+    without saying what it means. Judge presence, not whether the interpretation is warranted
+    - overreach is a quality problem rather than a reporting gap, though a conclusion
+    untethered from what was measured is not an interpretation of these results.
+
+    '
+- id: '2.13'
+  item_no: 2
+  label: 'Abstract: registration number and registry'
+  section: abstract
+  element: abstract_registration
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: true
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The abstract gives the study''s registration number together with the name
+    of the registry or repository that holds the record.
+
+    '
+  required_elements:
+  - id: 2.13.e1
+    kind: core
+    text: 'The abstract reports the registration number and the name of the registry or
+      repository it belongs to.
+
+      '
+  signal_terms:
+  - registered
+  - NCT
+  - PROSPERO
+  - Open Science Framework
+  - OSF
+  - registration number
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    `partial` is unreachable and must not be returned. The tool binds number and registry
+    name into one requirement, so both must be in the abstract. reported: an identifier
+    and the register or repository holding it both appear. not_reported: nothing about
+    registration - the overwhelmingly common case - or a claim of registration with no
+    identifier, or an identifier with no register named. The tool permits no not applicable
+    route here, so an unregistered study scores not_reported; unlike 0.1.0, a statement
+    that the study was not registered no longer satisfies this leaf.
+
+    '
+- id: 3a
+  item_no: 3
+  label: Healthcare context and rationale, with reference to existing models
+  section: introduction
+  element: context_rationale
+  role: null
+  dev_eval: DE
+  paired_with:
+  - '4'
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The introduction explains the healthcare setting the model is meant to serve
+    and whether the prediction task is diagnostic or prognostic, says why the model is
+    being built or tested, and places the work alongside models that already exist.
+
+    '
+  required_elements:
+  - id: 3a.e1
+    kind: core
+    text: 'The healthcare context is explained - the setting in which the model is meant
+      to be used or is needed - and the account makes clear whether the task is diagnostic
+      or prognostic.
+
+      '
+  - id: 3a.e2
+    kind: core
+    text: 'The reason for undertaking this development or this evaluation is set out.
+
+      '
+  - id: 3a.e3
+    kind: core
+    text: 'Models that already exist for this task are referenced, or the manuscript states
+      that none exist.
+
+      '
+  signal_terms:
+  - existing models
+  - previous models
+  - clinical need
+  - unmet need
+  - diagnostic
+  - prognostic
+  assessor_notes: 'Element 3 counts as satisfied either by references to prior models
+    or by an explicit statement that there are no prior models; only silence on the point
+    fails it. reported: all three - context including the diagnostic/prognostic distinction,
+    a stated rationale, and existing models referenced or explicitly declared absent.
+    partial: one or two of the three. not_reported: none of the three.
+
+    '
+- id: 3b
+  item_no: 3
+  label: Target population, intended purpose in the care pathway, intended users
+  section: introduction
+  element: intended_use
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The introduction describes who the model is for, what decision it is meant
+    to inform and at what point in the care pathway, and who is expected to use it.
+
+    '
+  required_elements:
+  - id: 3b.e1
+    kind: core
+    text: 'The target population is reported - for instance people of a given age, in
+      a given country, or living with a given condition.
+
+      '
+  - id: 3b.e2
+    kind: core
+    text: 'The intended purpose of the model is reported, covering both the clinical decision
+      or guidance it is meant to support - referral for further testing, hospital admission,
+      triage, starting a treatment, a change in lifestyle and the like - and the point
+      in the care pathway at which it would be used.
+
+      '
+  - id: 3b.e3
+    kind: core
+    text: 'The people expected to use the model are mentioned, such as healthcare professionals,
+      patients, the public or others.
+
+      '
+  signal_terms:
+  - intended use
+  - care pathway
+  - clinicians
+  - decision support
+  - triage
+  - at the point of
+  assessor_notes: 'Element 2 needs both halves - the decision the model informs and where
+    in the care pathway it sits - so a purpose stated without a timing, or a timing without
+    a decision, fails that element. reported: all three. partial: one or two, most often
+    a described population and a broad purpose with no named users and no position in
+    the pathway. not_reported: none of the three; a model presented purely as an algorithmic
+    result, with no intended use, scores not_reported here even when the population is
+    obvious from the data source.
+
+    '
+- id: 3c
+  item_no: 3
+  label: Known health inequalities between sociodemographic groups
+  section: introduction
+  element: health_inequalities
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The introduction sets out the health inequalities already known to exist between
+    sociodemographic groups within the target population, framed in the healthcare setting
+    where the model would be used.
+
+    '
+  required_elements:
+  - id: 3c.e1
+    kind: core
+    text: 'Known sociodemographic health inequalities present within the target population
+      are described clearly, situated in the healthcare setting in which the model is
+      intended to be used.
+
+      '
+  signal_terms:
+  - disparities
+  - inequalities
+  - inequities
+  - race
+  - ethnicity
+  - socioeconomic
+  - deprivation
+  - sex differences
+  assessor_notes: 'This leaf is BINARY - it holds a single element, so partial is unreachable
+    and only reported and not_reported can be returned. reported: known inequalities between
+    sociodemographic groups in the target population are described and tied to the setting
+    the model is meant for. not_reported: no such description, or nothing beyond a bare
+    mention of a sociodemographic variable with no statement about inequality. Supporting
+    citations are not required for this element, so a clear uncited description still
+    counts. The leaf stays always-applicable: having no known inequalities to report is
+    itself a claim the manuscript has to make, so silence is not_reported rather than
+    not_applicable.
+
+    '
+- id: '4'
+  item_no: 4
+  label: Study objectives, including development versus validation
+  section: introduction
+  element: objectives
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 3a
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The study states its objectives outright, and that statement settles whether
+    the work develops a prediction model, measures the performance of one, or does both.
+
+    '
+  required_elements:
+  - id: 4.e1
+    kind: core
+    text: 'The study objectives are stated explicitly, and the statement says whether
+      the work develops a prediction model, evaluates the performance of a prediction
+      model, or does both.
+
+      '
+  signal_terms:
+  - objective
+  - aim
+  - we aimed
+  - the purpose of this study
+  - we sought to
+  assessor_notes: 'This leaf is BINARY - one element only, so partial cannot arise and
+    the verdict is reported or not_reported. reported: an explicit objectives statement
+    that also settles development versus evaluation versus both. not_reported: no explicit
+    objectives statement, or one that leaves the development/evaluation status to be inferred.
+    Score this leaf on the introduction; the objectives sentence in the abstract is scored
+    under the abstract item, not here.
+
+    '
+- id: 5a
+  item_no: 5
+  label: Sources of data, separately for development and evaluation, with rationale and
+    representativeness
+  section: methods
+  element: data_sources
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'A complete report names what kind of data each dataset is, given separately
+    for the development data and the evaluation data, says why those particular data were
+    chosen, and comments on how well they stand in for the population the model is meant
+    to serve.
+
+    '
+  required_elements:
+  - id: 5a.e1
+    kind: core
+    text: 'For every dataset used, and stated separately for development and for evaluation,
+      the manuscript identifies what kind of data it is - for instance data gathered prospectively
+      for this study, an already assembled cohort, a completed randomised trial, a registry
+      or medical-record extract, a case-control sample or a case series.
+
+      '
+  - id: 5a.e2
+    kind: core
+    text: 'The manuscript gives a reason for using these particular data.
+
+      '
+  - id: 5a.e3
+    kind: core
+    text: 'The manuscript comments on how representative these data are, which matters
+      most where the data come from a setting or country other than the intended target
+      population.
+
+      '
+  signal_terms:
+  - retrospective
+  - prospective
+  - registry
+  - cohort
+  - claims
+  - electronic health record
+  - representative
+  - secondary use
+  - rationale
+  assessor_notes: 'reported: all three elements present - the type of data source characterised
+    separately for development and evaluation, a stated reason for using those data, and
+    a comment on representativeness. partial: any proper subset of the three; the usual
+    case is a named source with neither a rationale nor a representativeness comment.
+    not_reported: none of the three. Scoring instructions carried from the tool: the data
+    source must be described in this manuscript, so a pointer to another article that
+    carries the description is not enough for e1; the item counts as fully met only when
+    all three elements are present. Note the two deliberate corrections in this re-base
+    - representativeness is required unconditionally, with no not-applicable escape and
+    no dependence on whether the data were reused, and the rationale is scored as its
+    own element separate from the representativeness comment. The 0.1.0 synthetic-data
+    element has no counterpart in the tool and has been dropped.
+
+    '
+- id: 5b
+  item_no: 5
+  label: 'Dates of participant data: accrual start and end, and end of follow-up'
+  section: methods
+  element: data_dates
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'A complete report pins down the calendar window the participants or their data
+    were drawn from, giving both ends of that window, and says when follow-up finished
+    wherever the study followed participants over time.
+
+    '
+  required_elements:
+  - id: 5b.e1
+    kind: core
+    text: 'The manuscript states when the period of participant recruitment (or of collection
+      of the data used) began.
+
+      '
+  - id: 5b.e2
+    kind: core
+    text: 'The manuscript states when the period of participant recruitment (or of collection
+      of the data used) ended.
+
+      '
+  - id: 5b.e3
+    kind: conditional
+    trigger: participants were followed over time, rather than a diagnostic study or other
+      design with no follow-up
+    text: 'The manuscript states the date on which follow-up ended.
+
+      '
+  signal_terms:
+  - between January
+  - from 2015 to
+  - enrolled between
+  - accrual
+  - follow-up ended
+  - data through
+  assessor_notes: 'reported: both ends of the accrual or data-collection window are given,
+    and the end of follow-up is given wherever participants were followed over time. partial:
+    only one end of the window (a one-sided bound such as data through 2020, or a single
+    year), or both ends with no follow-up end date in a study that clearly had follow-up.
+    not_reported: no dates at all. Scoring instructions carried from the tool: for e1
+    and e2 a date supplied by a cited reference counts as reported; e3 is scored not applicable
+    where the design carries no follow-up, such as a diagnostic study, and the item counts
+    as fully met when every element is either present or not applicable. A date fixed
+    unambiguously by the name of the data release (for example the 2019 file of a named
+    registry) satisfies e1 and e2. A window defined by DELIVERY date (or by the date the
+    outcome was ascertained), where follow-up for each participant ends at that event,
+    states the end of follow-up: e3 is present and need not be repeated as a separate
+    date. Where the dates describe only when the study was conducted and do not separate
+    accrual from the end of follow-up, e3 is absent.
+
+    '
+- id: 6a
+  item_no: 6
+  label: Study setting, including number and location of centres
+  section: methods
+  element: setting
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'A complete report says what kind of care setting the participants were drawn
+    from and where they were recruited, how many centres took part, and where those centres
+    are.
+
+    '
+  required_elements:
+  - id: 6a.e1
+    kind: core
+    text: 'The manuscript reports the study setting and where the participants were recruited
+      from - for example primary care, secondary care or a general population sample.
+      A phrase that fixes the clinical context, such as patients undergoing surgery for
+      endometrial cancer, carries enough information.
+
+      '
+  - id: 6a.e2
+    kind: core
+    text: 'The manuscript reports how many centres took part.
+
+      '
+  - id: 6a.e3
+    kind: core
+    text: 'The manuscript reports where the participating centres are, at least to the
+      level of country.
+
+      '
+  signal_terms:
+  - tertiary
+  - academic medical center
+  - primary care
+  - single-centre
+  - multicentre
+  - hospitals in
+  - nationwide
+  assessor_notes: 'reported: setting, number of centres and geographical location all
+    conveyed. partial: any proper subset - typically a described setting with no centre
+    count, which is the standard gap in national database studies. not_reported: none
+    of the three. Scoring instructions carried from the tool: information supplied by
+    a cited reference counts as reported for all three elements; a centre count that is
+    not stated outright still counts where it follows unambiguously from the centres being
+    named, or where the study is plainly done at a single centre; likewise a location
+    that is not stated outright counts where it follows from the name of the centre or
+    centres. The item counts as fully met only when all three elements are present.
+
+    '
+- id: 6b
+  item_no: 6
+  label: Eligibility criteria for study participants
+  section: methods
+  element: eligibility
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'A complete report states outright who was eligible to take part and who was
+    kept out, including any bounds placed on continuous characteristics, so a reader can
+    tell whom the model was built on and to whom it might apply.
+
+    '
+  required_elements:
+  - id: 6b.e1
+    kind: core
+    text: 'The manuscript states its inclusion and exclusion criteria explicitly, including
+      any restriction placed on a continuous characteristic used to decide eligibility,
+      such as an age range.
+
+      '
+  signal_terms:
+  - inclusion criteria
+  - exclusion criteria
+  - eligible
+  - patients were excluded
+  - aged between
+  assessor_notes: 'This leaf is BINARY - it carries a single element, so there is no partial
+    verdict available and the leaf is either reported or not_reported. reported: inclusion
+    and exclusion criteria are stated in the text, with any continuous restriction given
+    with its bounds. not_reported: no stated criteria, for instance a cohort defined only
+    by the database it came from. Scoring instruction carried from the tool: the criteria
+    have to be stated explicitly, and reasons for exclusion that appear only in a participant
+    flow diagram do not count.
+
+    '
+- id: 6c
+  item_no: 6
+  label: Treatments received and how they were handled
+  section: methods
+  element: treatments
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: conditional
+  applicability_rule: 'not_applicable only where treatment is certainly irrelevant to
+    the prediction - no treatment was received beforehand that would bear on it, and none
+    could intervene between the moment of prediction and ascertainment of the outcome,
+    as in some purely diagnostic model studies. Deciding this takes clinical judgement.
+    The default for a clinical prediction task in a treated population is that this leaf
+    APPLIES; a study that simply passed over treatment is not_reported, not not_applicable.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'Where treatment bears on the prediction, a complete report describes the treatments
+    participants received and explains what was done with that information when the model
+    was developed or evaluated.
+
+    '
+  required_elements:
+  - id: 6c.e1
+    kind: conditional
+    trigger: treatment is clinically relevant to the prediction being made
+    text: 'The manuscript describes the treatments participants received, whether given
+      at baseline or over the course of follow-up.
+
+      '
+  - id: 6c.e2
+    kind: conditional
+    trigger: participants received treatments that are relevant to the prediction being
+      made
+    text: 'The manuscript explains how those treatments were dealt with in developing
+      or evaluating the model.
+
+      '
+  signal_terms:
+  - treatment
+  - therapy
+  - medication
+  - surgery
+  - intervention
+  - received
+  - standard of care
+  assessor_notes: 'reported: the treatments received are described and their handling
+    in development or evaluation is explained. partial: one element without the other
+    - most often treatments listed among predictors or baseline characteristics with nothing
+    said about how they were handled. not_reported: treatment goes unaddressed where it
+    plainly bears on the outcome. not_applicable: both elements are not applicable, which
+    the tool allows only where the assessor is confident treatment was irrelevant, as
+    it can be in some diagnostic model studies; this is a clinical judgement about relevance
+    rather than a default. Scoring instruction carried from the tool: the item counts
+    as fully met when both elements are present, and as not applicable when both are not
+    applicable. Reference-review note: Zamagni et al. coded this leaf not_applicable for
+    all 20 studies in their review, whereas the rule encoded here treats non-applicability
+    as narrow, so expect disagreement against that gold standard here and adjudicate it
+    explicitly.
+
+    '
+- id: '7'
+  item_no: 7
+  label: Data pre-processing and quality checking, and its consistency across groups
+  section: methods
+  element: data_preparation
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The study sets out what was done to the raw data before modelling and whether
+    those steps were applied uniformly. Two things are needed: an account of the preparation
+    and quality-checking work itself, and a statement about its consistency across the
+    relevant sociodemographic groups.
+
+    '
+  required_elements:
+  - id: 7.e1
+    kind: core
+    text: 'The steps taken to prepare and quality-check the data are described, covering
+      as relevant the construction of features, transformation of the raw variables, reduction
+      of the feature set, and harmonisation of data drawn from different sources.
+
+      '
+  - id: 7.e2
+    kind: core
+    text: 'It is stated whether the preparation and quality-checking steps were applied
+      alike across the relevant sociodemographic groups. A general assertion that the
+      same processing was applied throughout the dataset, for instance across study centres,
+      time periods, or sociodemographic groups, is enough to satisfy this.
+
+      '
+  signal_terms:
+  - pre-processing
+  - preprocessing
+  - data cleaning
+  - feature engineering
+  - normalisation
+  - harmonisation
+  - quality check
+  - outliers
+  assessor_notes: 'Two elements, both core; the tool credits this item only when both
+    are answered Yes. reported: the preparation and quality-checking steps are described
+    AND their consistency across sociodemographic groups is addressed. partial: exactly
+    one of the two is present, almost always the description of the steps with no word
+    on across-group consistency, which is why the reported rate for this item in the reference
+    reviews sits near 5%. not_reported: neither element is present. Pre-processing described
+    in supplementary material counts towards e1, but only if that material was ingested.
+
+    '
+- id: 8a
+  item_no: 8
+  label: Outcome definition, time horizon, assessment method, rationale, and consistency
+    across groups
+  section: methods
+  element: outcome_definition
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The study pins down the outcome being predicted: an explicit definition, the
+    prediction time horizon where the model is prognostic, how and when the outcome was
+    ascertained, why this outcome was chosen, and whether ascertainment was handled the
+    same way across sociodemographic groups.
+
+    '
+  required_elements:
+  - id: 8a.e1
+    kind: core
+    text: 'The outcome being predicted is defined explicitly.
+
+      '
+  - id: 8a.e2
+    kind: conditional
+    trigger: the model is prognostic, predicting a future event
+    text: 'The time horizon over which the outcome is predicted is given, for example
+      the risk of dying within 28 days of an operation.
+
+      '
+  - id: 8a.e3
+    kind: core
+    text: 'The way the outcome was ascertained is described.
+
+      '
+  - id: 8a.e4
+    kind: core
+    text: 'The point or points in time, measured from the moment of prediction (T0), at
+      which the outcome was ascertained are described.
+
+      '
+  - id: 8a.e5
+    kind: core
+    text: 'The reasoning behind selecting this particular outcome is given.
+
+      '
+  - id: 8a.e6
+    kind: core
+    text: 'It is stated whether the outcome was ascertained in the same manner across
+      sociodemographic groups. A general assertion that assessment was uniform throughout
+      the dataset, for instance across study centres, time periods, or sociodemographic
+      groups, is enough to satisfy this.
+
+      '
+  signal_terms:
+  - defined as
+  - outcome was
+  - reference standard
+  - ground truth
+  - ICD-10
+  - adjudicated
+  - 30-day
+  - time horizon
+  assessor_notes: 'Six elements: e2 is conditional on the model being prognostic and is
+    treated as satisfied (not applicable) for a diagnostic model, per the tool''s rule
+    that the item is credited when every element is Yes or Not applicable. reported: the
+    definition, the horizon where one is owed, the how and the when of ascertainment,
+    the rationale, and the across-groups statement are all present. partial: any proper
+    subset, typically a clear definition with a horizon and assessment method but no rationale
+    (e5) and no across-groups statement (e6). not_reported: the outcome is named but none
+    of the elements is satisfied. Content in an ingested supplement, including a code
+    list backing the definition, counts.
+
+    '
+- id: 8b
+  item_no: 8
+  label: Qualifications and demographics of outcome assessors where assessment is subjective
+  section: methods
+  element: outcome_assessors
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 9c
+  applicability: conditional
+  applicability_rule: 'not_applicable when outcome ascertainment involves no subjective
+    human interpretation, for example an outcome read directly from administrative records,
+    laboratory values, a death registry, or an automated feed. It APPLIES whenever a human
+    judged the outcome, including imaging reads, histopathology, clinical adjudication,
+    and chart review requiring judgement.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'Where deciding the outcome called for human judgement, the study says who exercised
+    that judgement, describing both their qualifications and their demographic characteristics.
+
+    '
+  required_elements:
+  - id: 8b.e1
+    kind: conditional
+    trigger: ascertaining the outcome required subjective interpretation by a person
+    text: 'The qualifications and the demographic characteristics of the people who assessed
+      the outcome are described.
+
+      '
+  signal_terms:
+  - radiologist
+  - pathologist
+  - two reviewers
+  - adjudicated
+  - board-certified
+  - years of experience
+  - reader
+  assessor_notes: 'BINARY: this leaf carries a single element, so partial is arithmetically
+    unreachable and the verdict is reported or not_reported (or not_applicable). reported:
+    both the qualifications and the demographic characteristics of the outcome assessors
+    are described. not_reported: the outcome required subjective interpretation but one
+    or both of those is missing, which includes the very common case of qualifications
+    alone ("two board-certified radiologists") with nothing on demographics. not_applicable:
+    outcome ascertainment required no subjective interpretation, which is the tool''s
+    own Not applicable route for the whole item since its single element is the one scored
+    NA. Reference-review note: Zamagni et al. coded this leaf not_applicable for all 20
+    studies; expect disagreement wherever a study used human-read imaging or chart review,
+    and adjudicate.
+
+    '
+- id: 8c
+  item_no: 8
+  label: Blinding of outcome assessment
+  section: methods
+  element: outcome_blinding
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: conditional
+  applicability_rule: 'not_applicable when the outcome was ascertained with no human access
+    to predictor information and no scope for label leakage, a registry death flag, an
+    automated laboratory threshold. It APPLIES whenever a person determined the outcome
+    and could in principle have seen predictor values, which is the case for all human-read
+    and chart-reviewed outcomes.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The study reports what, if anything, was done to keep the determination of
+    the outcome blind to the information used for prediction, the reporting that lets
+    a reader rule out label leakage.
+
+    '
+  required_elements:
+  - id: 8c.e1
+    kind: core
+    text: 'Steps taken to keep assessment of the predicted outcome blind are reported.
+      Where the outcome plainly leaves no room for interpretation, all-cause mortality
+      being the standard example, this element is treated as satisfied without a statement;
+      in every other situation the manuscript is expected to say so explicitly.
+
+      '
+  signal_terms:
+  - blinded
+  - masked
+  - without knowledge of
+  - independently assessed
+  - unaware of
+  assessor_notes: 'BINARY: this leaf carries a single element, so partial is arithmetically
+    unreachable and the verdict is reported or not_reported (or not_applicable). reported:
+    blinding actions are described, or the outcome is manifestly not open to interpretation
+    and so counts as satisfied without an explicit statement, per the tool''s instruction.
+    An explicit statement that no blinding was performed IS reporting and scores reported.
+    not_reported: a human-determined outcome open to interpretation with nothing said
+    about blinding. not_applicable follows the leaf applicability_rule above; note the
+    tool itself has no NA route for this item and instead credits the clearly non-interpretive
+    case as Yes, so prefer reported over not_applicable whenever the outcome is human-determined
+    at all.
+
+    '
+- id: 9a
+  item_no: 9
+  label: Choice of initial predictors and any pre-selection before model building
+  section: methods
+  element: predictor_choice
+  role: development-only
+  dev_eval: D
+  paired_with:
+  - 9b
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The study says where its starting set of candidate predictors came from, and,
+    if any candidates were discarded before modelling began, how that discarding was carried
+    out.
+
+    '
+  required_elements:
+  - id: 9a.e1
+    kind: core
+    text: 'The origin of the initial set of candidate predictors is described - for example
+      a systematic search of the literature, advice from clinical or domain experts, predictors
+      carried over from earlier models, or a decision to begin from every variable the
+      data contain.
+
+      '
+  - id: 9a.e2
+    kind: conditional
+    trigger: candidate predictors were filtered out before any predictor-outcome analysis
+    text: 'The way that filtering was carried out is described - for instance discarding
+      variables with too much missingness or with no clinical bearing on the outcome.
+      Filtering here means anything applied ahead of univariable or multivariable analysis
+      of predictor-outcome associations.
+
+      '
+  signal_terms:
+  - candidate predictors
+  - variables were selected
+  - based on literature
+  - clinical expertise
+  - all available variables
+  - univariable screening
+  assessor_notes: 'The item is met when every element is Yes or Not applicable. reported:
+    the provenance of the candidate set is given, and any pre-modelling filtering is described
+    (or e2 is genuinely not applicable). partial: only one of the two is satisfied - typically
+    a candidate list with no account of where it came from, or a filtering step that is
+    mentioned but never explained. not_reported: predictors simply appear in the model
+    with no account of candidacy and no description of filtering. e2 is Not applicable
+    only when the paper makes clear that nothing was filtered out before modelling; if
+    it cannot be told whether such filtering happened, or if it plainly happened but the
+    method is never described, e2 is No, not NA. An extensive candidate list in an ingested
+    supplement counts for e1.
+
+    '
+- id: 9b
+  item_no: 9
+  label: Definition and measurement of all predictors, and blinding of predictor assessment
+  section: methods
+  element: predictor_definition
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 9a
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'Every predictor is named, defined, and pinned to a method and a moment of measurement,
+    and the report states whether those measurements were made in ignorance of the outcome
+    and of the other predictors.
+
+    '
+  required_elements:
+  - id: 9b.e1
+    kind: core
+    text: 'All of the predictors are named. In a development study that means every predictor
+      that stood a chance of entering the final model, including any that appeared only
+      in univariable analyses; in an evaluation study it means the predictors that make
+      up the model under evaluation.
+
+      '
+  - id: 9b.e2
+    kind: core
+    text: 'The predictors are defined clearly, so that a reader knows exactly what each
+      one denotes.
+
+      '
+  - id: 9b.e3
+    kind: core
+    text: 'The method by which each predictor was measured or ascertained is set out clearly.
+
+      '
+  - id: 9b.e4
+    kind: core
+    text: 'The moment at which each predictor was measured or ascertained is set out clearly.
+
+      '
+  - id: 9b.e5
+    kind: core
+    text: 'The report makes clear whether predictors were assessed without knowledge of
+      the participant''s outcome.
+
+      '
+  - id: 9b.e6
+    kind: core
+    text: 'The report makes clear whether predictors were assessed without knowledge of
+      the other predictors.
+
+      '
+  signal_terms:
+  - defined as
+  - measured at
+  - mmHg
+  - categorised
+  - baseline
+  - at admission
+  - units
+  - reference range
+  - blinded
+  - masked
+  - without knowledge of
+  assessor_notes: 'All six elements are Yes/No only, so the item is met only when all
+    six are Yes. Information that lives in a reference cited by the paper counts as reported
+    for every one of e2 to e6 - a definition, a measurement protocol, a timing, or a blinding
+    statement supplied by the cited source scores Yes. reported: predictors listed, defined,
+    and tied to a stated method and moment of measurement, with both blinding elements
+    answered. partial: the common case of a predictor table naming the variables but leaving
+    definitions, measurement method, timing, or blinding unstated. not_reported: predictors
+    surface only in a figure or an importance plot with none of the above. For e5, predictors
+    where outcome knowledge could not plausibly have influenced the value - an automated
+    blood-pressure reading, age, sex - and predictors that were plainly captured before
+    the outcome was assessed both count as Yes; for anything else an explicit statement
+    is expected. Definitions in an ingested supplement count fully.
+
+    '
+- id: 9c
+  item_no: 9
+  label: Qualifications and demographics of predictor assessors where measurement is subjective
+  section: methods
+  element: predictor_assessors
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 8b
+  applicability: conditional
+  applicability_rule: 'not_applicable when no predictor required subjective human interpretation
+    - all predictors are automatically extracted, laboratory, or administrative values.
+    It APPLIES when any predictor was produced by human judgement, such as an imaging
+    feature read by a radiologist, a manually scored clinical sign, or a chart-abstracted
+    judgement.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'Where a predictor value rests on human judgement, the study says who supplied
+    that judgement - their qualifications and their demographic characteristics.
+
+    '
+  required_elements:
+  - id: 9c.e1
+    kind: conditional
+    trigger: measuring a predictor required subjective interpretation
+    text: 'The qualifications and the demographic characteristics of the people who assessed
+      the predictors are described.
+
+      '
+  signal_terms:
+  - measured by
+  - assessed by
+  - sonographer
+  - radiologist
+  - interobserver
+  - manually annotated
+  - rated by
+  assessor_notes: 'BINARY - this leaf carries a single element, so there is no partial
+    verdict: either the assessors'' qualifications and demographic characteristics are
+    described or they are not. reported: both qualifications and demographics of the predictor
+    assessors are given. not_reported: predictors that rest on human interpretation with
+    no such description, or only qualifications with no demographic characteristics. The
+    element - and with it the whole leaf - is not applicable when assessing the predictors
+    involved no subjective interpretation. Information supplied by a reference cited in
+    the paper counts as reported. Score independently of leaf 8b even though a single
+    sentence routinely settles both: a sentence covering only the outcome assessors does
+    not satisfy this leaf.
+
+    '
+- id: '10'
+  item_no: 10
+  label: How study size was arrived at, and justification that it was sufficient
+  section: methods
+  element: sample_size
+  role: null
+  dev_eval: DE
+  paired_with:
+  - '21'
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The study accounts for how many participants it ended up with - separately
+    for development and for evaluation - and argues that this number was enough to answer
+    the question it set out to answer.
+
+    '
+  required_elements:
+  - id: 10.e1
+    kind: core
+    text: 'The report explains how the study size was reached, giving that explanation
+      for development and for evaluation separately. Reusing an existing cohort is itself
+      such an explanation, provided it is stated.
+
+      '
+  - id: 10.e2
+    kind: core
+    text: 'The report argues that the study size was large enough for the research question,
+      whether by a formal sample size calculation or by some other reasoning.
+
+      '
+  signal_terms:
+  - sample size
+  - events per variable
+  - EPV
+  - power
+  - all available data
+  - sample size calculation
+  - Riley
+  assessor_notes: 'Both elements are Yes/No only, so the item is met only when both are
+    Yes. reported: the origin of the study size is stated for development and for evaluation,
+    and a case is made that it sufficed. partial: the overwhelmingly common pattern of
+    stating that all available data were used with no argument that this was enough, or
+    a bare sample size calculation with no account of how the realised size came about.
+    not_reported: study size is never treated as a design choice at all. A sample size
+    calculation is one way to satisfy e2 but is not the only way - any explicit reasoning
+    that the numbers were adequate counts. Reporting the achieved n belongs to leaf 21,
+    not here; a participant count on its own never satisfies e1.
+
+    '
+- id: '11'
+  item_no: 11
+  label: Handling of missing data, and reasons for omitting data
+  section: methods
+  element: missing_data
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 20b
+  - 27a
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The study states what it did about missing values in predictors and outcome,
+    describes any imputation in enough detail to be reproduced, and gives reasons for
+    any data it left out.
+
+    '
+  required_elements:
+  - id: 11.e1
+    kind: core
+    text: 'The approach taken to missing values, in the predictors and in the outcome,
+      is stated - for example analysing complete cases only, single imputation, multiple
+      imputation, mean or median filling, or a learner that handles missingness internally
+      such as sparsity-aware splitting.
+
+      '
+  - id: 11.e2
+    kind: conditional
+    trigger: multiple imputation was used
+    text: 'The software used to carry out the imputation is identified.
+
+      '
+  - id: 11.e3
+    kind: conditional
+    trigger: multiple imputation was used
+    text: 'The variables that entered the imputation procedure are described.
+
+      '
+  - id: 11.e4
+    kind: conditional
+    trigger: multiple imputation was used
+    text: 'The number of imputed datasets generated is stated.
+
+      '
+  - id: 11.e5
+    kind: conditional
+    trigger: some data were left out of the analysis
+    text: 'The reasons for leaving those data out are given.
+
+      '
+  signal_terms:
+  - missing
+  - complete case
+  - imputation
+  - multiple imputation
+  - MICE
+  - median imputation
+  - excluded due to missing
+  - number of imputations
+  - imputation model
+  assessor_notes: 'The item is met when every element is Yes or Not applicable. reported:
+    the handling approach is stated, the imputation elements are satisfied or genuinely
+    not applicable, and any omitted data are explained. partial: a handling method named
+    ("multiple imputation was used") with the imputation details - software, variables
+    imputed, number of imputations - left out, which is the standard partial. not_reported:
+    missing data are never mentioned. For e1, a clear statement that no predictor and
+    no outcome had missing values scores Yes; if it cannot be told from the methods or
+    results whether anything was missing, score No; if something plainly was missing but
+    the handling is left vague, score No. Elements e2 to e4 apply ONLY when multiple
+    imputation was used, as in the official tool; they are Not applicable for complete-case
+    analysis, for no missing data, and for any single fill (mean or median filling, a
+    single regression or interpolation fill, moving-average substitution of isolated
+    points), which is credited under e1 alone. e5 is Not applicable when no data were left out.
+    Per-predictor counts of missing values are not scored here - they belong to leaf 20b.
+
+    '
+- id: 12a
+  item_no: 12
+  label: How the data were used, including partitioning and its sample size implications
+  section: methods
+  element: data_use_partitioning
+  role: development-only
+  dev_eval: D
+  paired_with: []
+  applicability: conditional
+  applicability_rule: 'not_applicable only when no dataset underlies the work at all,
+    so that neither element can apply - there is nothing to say about how data were used
+    and nothing that could have been divided. Any study that fits a model to data APPLIES,
+    whether or not those data were split; a study that split nothing still has to say
+    so. Silence about how the data were used is not_reported, not not_applicable.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The report makes plain how the available data were put to work - whether they
+    were divided at all and, where they were, what each part was used for (fitting the
+    model, tuning hyperparameters, evaluating performance, an internal-external cross-validation
+    scheme) - together with what was taken into account about how large those parts needed
+    to be.
+
+    '
+  required_elements:
+  - id: 12a.e1
+    kind: conditional
+    trigger: a dataset underlies model development and performance evaluation
+    text: 'The report states whether the data were divided for the analysis and, where
+      they were, describes how the division was made and which portion served which purpose,
+      covering uses such as hyperparameter tuning and internal-external cross-validation.
+
+      '
+  - id: 12a.e2
+    kind: conditional
+    trigger: the data were divided into separate parts for the analysis
+    text: 'Where the data were divided, the report describes what was considered about
+      the sample size requirements of the resulting parts.
+
+      '
+  signal_terms:
+  - train
+  - test
+  - split
+  - 70/30
+  - hold-out
+  - partitioned
+  - tuning set
+  - validation set
+  - sample size
+  assessor_notes: 'reported: both elements are satisfied or genuinely not applicable -
+    the tool awards this item full credit when every element is Yes or Not applicable.
+    partial: one of the two applicable elements is met, most often a split described with
+    no sizing consideration. not_reported: how the data were used has to be inferred from
+    a figure or a results table. e1 folds together two things the 0.1.0 spec kept apart:
+    that a division did or did not happen, AND what each resulting part was used for;
+    a bare ratio such as "80/20" with no statement of what each part was for does not
+    satisfy it, and an assessor must see both halves before scoring e1 Yes. e2 is Not
+    applicable when the data were not divided. The 0.1.0 elements requiring an explicit
+    no-leakage confirmation and requiring that repeated records from one individual not
+    straddle partitions are not elements of the published tool and are no longer scored
+    here.
+
+    '
+- id: 12b
+  item_no: 12
+  label: 'Handling of predictors in the analysis: functional form, rescaling, transformation,
+    standardisation'
+  section: methods
+  element: predictor_handling
+  role: development-only
+  dev_eval: D
+  paired_with: []
+  applicability: conditional
+  applicability_rule: 'not_applicable only when neither element can apply because the
+    model uses no continuous predictors at all - nothing could have been rescaled, transformed
+    or standardised and nothing could have been cut into categories. If any continuous
+    predictor was used, the leaf APPLIES, and a study that says nothing about how those
+    predictors entered the model is not_reported, not not_applicable.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'Where continuous predictors enter the model, the report says how they were
+    handled - whether any were rescaled, transformed or standardised, and, for any that
+    were turned into categories, where the cut-points were placed.
+
+    '
+  required_elements:
+  - id: 12b.e1
+    kind: conditional
+    trigger: at least one continuous predictor was used
+    text: 'The report says whether any of the continuous predictors were rescaled, transformed
+      or standardised.
+
+      '
+  - id: 12b.e2
+    kind: conditional
+    trigger: a continuous predictor was converted into categories
+    text: 'Where a continuous predictor was categorised, the cut-points used are given.
+
+      '
+  signal_terms:
+  - standardised
+  - normalised
+  - z-score
+  - log-transformed
+  - rescaled
+  - spline
+  - categorised
+  - cut-point
+  assessor_notes: 'reported: every applicable element is Yes - the tool awards full credit
+    only when all elements score Yes, and treats the whole item as Not applicable when
+    all elements are Not applicable. A single general statement covering the continuous
+    predictors is enough for e1; the tool does not ask for predictor-by-predictor description.
+    partial: one of two applicable elements is met, for example standardisation described
+    but the cut-points for a categorised predictor missing. not_reported: continuous predictors
+    are clearly in the model but nothing is said about their form. e1 is Not applicable
+    when no continuous predictors were reported; e2 is Not applicable when no continuous
+    predictor was categorised. The 0.1.0 element about collapsing categories of an already-categorical
+    predictor is not an element of the published tool and is no longer scored here.
+
+    '
+- id: 12c
+  item_no: 12
+  label: Model type and rationale, all model-building steps including tuning, and internal
+    validation method
+  section: methods
+  element: model_building
+  role: development-only
+  dev_eval: D
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The report names the kind of model that was fitted and says why that kind was
+    chosen, walks through how the model was built - how predictors were selected during
+    modelling if they were, and how any hyperparameters were tuned - and states how the
+    model was internally validated.
+
+    '
+  required_elements:
+  - id: 12c.e1
+    kind: core
+    text: 'The kind of model fitted is named - for example logistic regression, random
+      forest, stochastic gradient boosting, a neural network, a support vector machine,
+      or a mixed model used to accommodate several records from the same individual.
+
+      '
+  - id: 12c.e2
+    kind: core
+    text: 'The reasoning behind choosing that kind of model is given.
+
+      '
+  - id: 12c.e3
+    kind: conditional
+    trigger: predictors were selected during modelling rather than all being kept
+    text: 'Where predictors were selected in the course of modelling, the approach taken
+      is described - stepwise procedures, bootstrap-based selection, lasso and the like
+      - counting selection driven by univariable as well as multivariable predictor-outcome
+      analyses.
+
+      '
+  - id: 12c.e4
+    kind: conditional
+    trigger: one or more hyperparameters were tuned
+    text: 'Where hyperparameters were tuned, the method is described - for instance the
+      search strategy used (grid search, Bayesian optimisation), which hyperparameters
+      were optimised, over what ranges, and against which performance measure.
+
+      '
+  - id: 12c.e5
+    kind: core
+    text: 'The report says that the model was internally validated and by what means -
+      for example bootstrapping, cross-validation, or a split-sample approach.
+
+      '
+  signal_terms:
+  - hyperparameter
+  - grid search
+  - tuning
+  - cross-validation
+  - bootstrap
+  - random forest
+  - stepwise
+  - lasso
+  - internal validation
+  - rationale for
+  assessor_notes: 'reported: all five elements are Yes or genuinely Not applicable - the
+    tool awards full credit when every element is Yes or Not applicable. partial: the
+    algorithm is named and tuning is mentioned, but the reasoning for the model choice,
+    the selection method or the internal validation is absent - the usual shape of a machine
+    learning methods section. not_reported: a bare list of algorithm names. Scoring rules
+    carried from the tool: e3 is Not applicable only when no selection took place during
+    modelling (a deliberate full-model approach); if it is unclear whether any selection
+    happened, or it is clear that it happened but the method is not described, score No
+    rather than Not applicable. e5 may be scored Yes without an explicit statement only
+    where internal validation is plainly a non-issue, such as a very large development
+    sample; in every other situation an explicit mention is expected. Tuning detail carried
+    in an ingested supplement counts toward e4. The 0.1.0 elements requiring confirmation
+    that the whole building pipeline was replayed inside internal validation, that model
+    stability was examined, that criteria were given for choosing between several developed
+    models, and that repeated records from one individual were handled in building and
+    validation are not elements of the published tool and are no longer scored here.
+
+    '
+- id: 12d
+  item_no: 12
+  label: Handling and quantification of heterogeneity across clusters
+  section: methods
+  element: cluster_heterogeneity_methods
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 23b
+  applicability: conditional
+  applicability_rule: 'not_applicable only when the data are demonstrably unclustered
+    - a single centre, a single source, no repeated participation - so that no between-cluster
+    heterogeneity could exist. Multi-centre data, pooled individual participant data,
+    multi-registry or multi-country data all make this leaf APPLY, and silence about clustering
+    in such data is not_reported. Reference-review note: both reference reviews scored
+    this leaf as applicable-and-unreported almost universally rather than not_applicable;
+    the narrow rule here follows their lead.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'Where the data span several clusters - hospitals, countries, contributing studies
+    - the report describes how variation between those clusters in the fitted model parameter
+    values and in model performance was measured, and what was done about any variation
+    that was found.
+
+    '
+  required_elements:
+  - id: 12d.e1
+    kind: conditional
+    trigger: the data span more than one cluster
+    text: 'The report describes how variation across clusters - hospitals, countries and
+      the like - in the estimated model parameter values and in model performance was
+      measured.
+
+      '
+  - id: 12d.e2
+    kind: conditional
+    trigger: the data span more than one cluster and variation between those clusters
+      was present
+    text: 'The report describes how any such between-cluster variation in estimated model
+      parameter values and in model performance was dealt with in the analysis.
+
+      '
+  signal_terms:
+  - clustering
+  - random effects
+  - mixed model
+  - by centre
+  - hospital-level
+  - between-study heterogeneity
+  - internal-external cross-validation
+  assessor_notes: 'reported: both applicable elements are Yes - the tool awards full credit
+    only when all elements score Yes, and treats the whole item as Not applicable when
+    all elements are Not applicable. partial: measurement of between-cluster variation
+    described but nothing on how it was dealt with, or the reverse. not_reported: clustered
+    data analysed as if independent, without comment. Scoring rules carried from the tool:
+    e1 is Not applicable when the data contain only one cluster; e2 is Not applicable
+    when there is only one cluster or when no heterogeneity between clusters was present.
+    Leaf-level applicability above is a separate mechanism from these element triggers:
+    it decides whether the leaf is assessed at all, whereas the triggers decide which
+    elements are required once it is. This is one of the lowest-reported leaves in the
+    guideline: no study in either reference review satisfied it.
+
+    '
+- id: 12e
+  item_no: 12
+  label: Performance measures and plots used, with rationale, and methods for comparing
+    models
+  section: methods
+  element: performance_measures
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 23a
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The methods section names the measures used to quantify discrimination and
+    the measures used to quantify calibration, gives the reasoning behind the choice of
+    any further performance measures, and, where more than one model is in play, sets
+    out how the models were compared and what would count as better performance.
+
+    '
+  required_elements:
+  - id: 12e.e1
+    kind: core
+    text: 'The measures used to quantify how well the model separates individuals by outcome
+      are named - for example a concordance statistic or the area under the ROC curve.
+
+      '
+  - id: 12e.e2
+    kind: core
+    text: 'The measures used to quantify agreement between predicted and observed risk
+      are named - for example a calibration plot, calibration intercept or slope, a calibration
+      table, or the ratio of observed to expected events.
+
+      '
+  - id: 12e.e3
+    kind: conditional
+    trigger: performance measures beyond discrimination, calibration and clinical utility
+      were used
+    text: 'The reasoning behind the chosen performance measures is given, in particular
+      for any measure used over and above discrimination, calibration and clinical utility.
+
+      '
+  - id: 12e.e4
+    kind: conditional
+    trigger: more than one model is evaluated or compared
+    text: 'The procedures used to compare the models against one another are explained,
+      together with the criteria on which a model would be judged to perform better.
+
+      '
+  signal_terms:
+  - discrimination
+  - calibration
+  - AUC
+  - Brier score
+  - calibration slope
+  - decision curve
+  - net benefit
+  - clinical utility
+  - model comparison
+  assessor_notes: 'reported: measures are named for both discrimination and calibration,
+    and the rationale and model-comparison elements are either satisfied or genuinely
+    out of scope. The tool treats this item as adherent only when every element resolves
+    to Yes or Not applicable, so an absent calibration measure blocks full credit on its
+    own. partial: only one of the two measure families is described - discrimination-only
+    reporting being the common case - or an applicable rationale or comparison element
+    is missing. not_reported: the methods specify no performance measure at all. Score
+    e3 Not applicable when the study uses nothing beyond discrimination, calibration and
+    clinical utility; score e4 Not applicable when a single model is evaluated.
+
+    '
+- id: 12f
+  item_no: 12
+  label: Methods for any model updating arising from the evaluation
+  section: methods
+  element: model_updating_methods
+  role: evaluation-only
+  dev_eval: E
+  paired_with:
+  - '24'
+  applicability: conditional
+  applicability_rule: 'not_applicable when the evaluation did not update the model in
+    any way - no recalibration, no refitting, no adjustment overall or within any subgroup
+    or setting. It APPLIES as soon as any updating was performed, in the whole cohort
+    or in a specific sociodemographic group.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'Where the evaluation led to the model being changed, the study describes how
+    that change was made and whether it was carried out in the whole sample or in a particular
+    subgroup or setting.
+
+    '
+  required_elements:
+  - id: 12f.e1
+    kind: conditional
+    trigger: the study states that the model was updated following its evaluation
+    text: 'The way the model was updated is described - whether across the whole cohort
+      or within a particular subgroup - and the updating approach used is identifiable,
+      such as adjusting the intercept, rescaling the coefficients, refitting the model
+      in full, or bringing in an additional predictor.
+
+      '
+  signal_terms:
+  - recalibration
+  - recalibrated
+  - refitted
+  - intercept update
+  - model revision
+  - updated model
+  assessor_notes: 'BINARY - this leaf carries exactly one element, so no partial verdict
+    is reachable: the outcome is reported or not_reported. reported: the manuscript states
+    that updating took place and the specific updating approach can be identified, together
+    with whether it was fitted in the whole cohort or in a named subgroup. not_reported:
+    an update is asserted, or implied by the results, with no identifiable method. Where
+    the manuscript nowhere states that updating was carried out, the element and hence
+    the leaf is not_applicable, and its paired results leaf 24 must be not_applicable
+    too.
+
+    '
+- id: 12g
+  item_no: 12
+  label: How model predictions were calculated for the evaluation
+  section: methods
+  element: prediction_calculation
+  role: evaluation-only
+  dev_eval: E
+  paired_with:
+  - '22'
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'An evaluation study states how it turned the model under evaluation into predictions
+    for the individuals in the evaluation set, so that a reader can tell what was actually
+    run.
+
+    '
+  required_elements:
+  - id: 12g.e1
+    kind: core
+    text: 'The manuscript describes how predictions for individual participants in the
+      evaluation set were generated from the model being evaluated - for instance a printed
+      formula, analysis code, a saved model object, a programming interface, or a web
+      calculator.
+
+      '
+  signal_terms:
+  - we applied the model
+  - equation
+  - published coefficients
+  - API
+  - model object
+  - obtained from the authors
+  - implemented as
+  assessor_notes: 'BINARY - a single element means partial is arithmetically unreachable,
+    so the verdict is reported or not_reported. reported: the mechanism by which individual
+    predictions were produced is stated, whether as an equation, code, a model object,
+    an interface, or a calculator. not_reported: the model is evaluated with no account
+    of how predictions were obtained - a bare citation to the development paper does not
+    answer the question. Governed by the external_resource_policy: a resolvable pointer
+    such as a URL or DOI counts as describing where the prediction machinery lives; "code
+    available from the authors" does not.
+
+    '
+- id: '13'
+  item_no: 13
+  label: Class imbalance methods, rationale, and subsequent recalibration
+  section: methods
+  element: class_imbalance
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: conditional
+  applicability_rule: 'not_applicable when no class imbalance method was used - no under-
+    or over-sampling, no SMOTE or variant, no class weighting applied to address outcome
+    imbalance. It APPLIES as soon as any such method was used. Note that a study with
+    a rare outcome that used no imbalance method is not_applicable here, not not_reported:
+    the item is conditional on the method having been used, not on the imbalance existing.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'Where the analysis altered the balance of the outcome classes, the study gives
+    its reason for doing so, describes which technique was used and how it was applied,
+    and reports how the model or its predictions were recalibrated afterwards.
+
+    '
+  required_elements:
+  - id: 13.e1
+    kind: conditional
+    trigger: a class imbalance method was used
+    text: 'The reasoning behind applying a class imbalance method is set out.
+
+      '
+  - id: 13.e2
+    kind: conditional
+    trigger: a class imbalance method was used
+    text: 'The particular imbalance technique is identified and the way it was applied
+      is described - for example downsampling the majority class, upsampling the minority
+      class, or synthetic minority oversampling.
+
+      '
+  - id: 13.e3
+    kind: conditional
+    trigger: a class imbalance method was used
+    text: 'The approach taken to recalibrate the model, or the predictions it produces,
+      once the imbalance correction had been applied is described.
+
+      '
+  signal_terms:
+  - SMOTE
+  - oversampling
+  - undersampling
+  - class weight
+  - imbalanced
+  - resampling
+  - balanced accuracy
+  assessor_notes: 'reported: the rationale, the technique and its application, and the
+    subsequent recalibration are all described. partial: one or two of the three are present
+    - typically the resampling technique is named, sometimes with a reason, and nothing
+    is said about recalibration. not_reported: the analysis plainly rebalanced the classes
+    but none of the three elements is described. The tool marks the item adherent only
+    when all three elements are Yes, and marks the item itself Not applicable when all
+    three are Not applicable, which is the situation whenever no class imbalance method
+    was used.
+
+    '
+- id: '14'
+  item_no: 14
+  label: Approaches used to address model fairness, and their rationale
+  section: methods
+  element: fairness
+  role: null
+  dev_eval: DE
+  paired_with:
+  - '25'
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The study reports whatever it did to address fairness in the model - for instance
+    examining how performance varies across sociodemographic subgroups - together with
+    the reasoning behind those choices.
+
+    '
+  required_elements:
+  - id: 14.e1
+    kind: core
+    text: 'Any approach taken to address fairness of the model is reported, along with
+      the reasoning for it - for example inspecting model performance separately within
+      subgroups.
+
+      '
+  signal_terms:
+  - fairness
+  - bias
+  - equity
+  - subgroup performance
+  - race
+  - ethnicity
+  - algorithmic bias
+  - representative
+  assessor_notes: 'BINARY - the tool gives this item one element only, so partial cannot
+    be reached and the verdict is reported or not_reported. reported: at least one approach
+    to addressing fairness is described together with why it was taken; subgroup performance
+    analyses count when they are presented as serving fairness. not_reported: no fairness
+    approach is described, or subgroup results appear with nothing tying them to fairness.
+    The tool marks the item adherent only when this element is Yes. The leaf stays always-applicable
+    - the tool permits no Not applicable response here - and it remains not_reported in
+    the large majority of published studies.
+
+    '
+- id: '15'
+  item_no: 15
+  label: Model output, and rationale and thresholds for any classification
+  section: methods
+  element: model_output
+  role: development-only
+  dev_eval: D
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The manuscript says what the fitted model actually hands back to a user - a
+    predicted probability, a continuous score, an assigned class - and, only where the
+    model itself hands back a class, why the study chose to classify at all and where
+    each cut-off came from.
+
+    '
+  required_elements:
+  - id: 15.e1
+    kind: core
+    text: 'The form of the model''s output is stated, for example a predicted probability,
+      a continuous risk score, or an assigned class.
+
+      '
+  - id: 15.e2
+    kind: conditional
+    trigger: the model's own stated output is a class or risk-group label rather than
+      a probability or continuous score
+    text: 'A reason is given for why the study converts predictions into classes at all.
+
+      '
+  - id: 15.e3
+    kind: conditional
+    trigger: the model's own stated output is a class or risk-group label rather than
+      a probability or continuous score
+    text: 'The cut-off value or values that define the classes are stated, together with
+      the reasoning or evidence behind choosing them.
+
+      '
+  signal_terms:
+  - probability
+  - predicted risk
+  - classification
+  - cutoff
+  - threshold
+  - high-risk group
+  - Youden
+  assessor_notes: 'The item is satisfied when every element is either Yes or Not applicable.
+    reported: e1 is met and, where e2 and e3 are triggered, both are met. partial: some
+    of the applicable elements are met and others are not - most often a cut-off stated
+    with nothing said about where it came from, or classes presented with no reason for
+    classifying. not_reported: the form of the output is never stated and has to be guessed
+    from the results tables.
+
+    TRIGGER FOR e2 AND e3 - read this before scoring either. What fires the trigger is
+    the FORM OF THE MODEL''S STATED OUTPUT, not the presence of a cut-off anywhere in
+    the paper. The elements apply only when the manuscript says the model itself emits
+    a class, label, or risk group. If the model is described as producing a probability
+    or a continuous score, e2 and e3 are Not applicable, and that remains true no matter
+    what the performance tables contain. In plain words: reporting sensitivity or specificity
+    at some operating point does NOT by itself make the model output a classification.
+    A probability model whose discrimination is summarised at a chosen operating point
+    is still a probability model, and how that operating point was picked and reported
+    belongs to items 12e and 23a, not here. Reserve Yes or No for e2 and e3 for models
+    whose declared output is the class.
+
+    '
+- id: '16'
+  item_no: 16
+  label: Differences between the development and evaluation data
+  section: methods
+  element: development_vs_evaluation
+  role: null
+  dev_eval: E
+  paired_with:
+  - 20c
+  applicability: conditional
+  applicability_rule: 'not_applicable when there is no separate evaluation dataset to
+    compare against the development data - a development-only study whose sole performance
+    assessment is internal (hold-out, bootstrap, or cross-validation within one dataset).
+    It APPLIES whenever performance was assessed in data differing in time, centre, or
+    population, or whenever a previously published model is being evaluated, since then
+    two datasets exist to be compared.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'Where a model is assessed in data other than the data it was built on, the
+    manuscript sets out how the two differ - or says that they do not - across healthcare
+    setting, eligibility criteria, predictors, and outcome, since those definitional differences
+    are what a reader needs in order to interpret the performance observed.
+
+    '
+  required_elements:
+  - id: 16.e1
+    kind: core
+    text: 'The manuscript describes how the development data and the evaluation data differ,
+      or agree, in their definitions of healthcare setting, eligibility criteria, predictors,
+      and outcome.
+
+      '
+  signal_terms:
+  - differed from
+  - unlike the development cohort
+  - in contrast to the original
+  - setting differed
+  - definition differed
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    `partial` is arithmetically unreachable and must not be returned. reported: all four
+    dimensions - healthcare setting, eligibility criteria, predictors, and outcome - are
+    addressed. An explicit statement that there were no differences across all four also
+    counts as reported; the tool credits a positive declaration of sameness exactly as
+    it credits a description of difference. not_reported: fewer than four dimensions are
+    addressed (setting alone is the usual case), or two datasets are used with no comparison
+    drawn at all. A table of baseline characteristics belongs to leaf 20c: it compares
+    distributions, not definitions, and does not satisfy this leaf on its own.
+
+    '
+- id: '17'
+  item_no: 17
+  label: Ethics approval and informed consent or its waiver
+  section: methods
+  element: ethics
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The manuscript identifies the body that approved the study by name - or states,
+    with reasons, that no such approval was obtained - and says how participants consented
+    or why consent was waived.
+
+    '
+  required_elements:
+  - id: 17.e1
+    kind: core
+    text: 'The institutional review board or ethics committee that approved the study
+      is identified by name. A clear statement that the study had no such board or approval,
+      giving the reasons, satisfies this element equally.
+
+      '
+  - id: 17.e2
+    kind: core
+    text: 'The manuscript states how informed consent was obtained from participants,
+      or that the ethics committee waived the requirement for it.
+
+      '
+  signal_terms:
+  - institutional review board
+  - IRB
+  - ethics committee
+  - approval number
+  - informed consent
+  - waived
+  - Helsinki
+  assessor_notes: 'The item is satisfied only when both elements are Yes; neither permits
+    Not applicable. reported: the approving body is named and the consent arrangement
+    or its waiver is stated. partial: exactly one of the two is present - typically "approved
+    by our institutional review board" with the committee left unnamed, or a named approval
+    with consent never mentioned. not_reported: neither element is present. A stated absence
+    of ethics approval accompanied by the reasons scores Yes on e1 rather than No, so
+    a registry study that explains why no board review was required and describes the
+    consent waiver can reach reported.
+
+    '
+- id: 18a
+  item_no: 18
+  label: Funding source and the role of the funders
+  section: open_science
+  element: funding
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The manuscript says who paid for this study, or that nobody did, and what part
+    any funder took in it.
+
+    '
+  required_elements:
+  - id: 18a.e1
+    kind: core
+    text: 'The source of funding for the present study is given. A statement that the
+      study received no funding satisfies this element equally.
+
+      '
+  - id: 18a.e2
+    kind: conditional
+    trigger: the study received funding
+    text: 'What the funder did in the study is described, including an explicit statement
+      that it took no part in the work.
+
+      '
+  signal_terms:
+  - funded by
+  - grant
+  - no funding
+  - the funder had no role
+  - supported by
+  assessor_notes: 'The item is satisfied when every element is either Yes or Not applicable.
+    reported: the funding source is named and the funder''s part in the study is described,
+    an explicit "the funders had no role" counting as a description; or the study states
+    that it was unfunded, in which case e2 is Not applicable and e1 alone decides the
+    leaf. partial: much the commonest outcome - a funder or grant number named with nothing
+    said about what the funder did. not_reported: no funding statement anywhere in the
+    manuscript. Source and role are kept as separate elements deliberately: bundled, a
+    paper that names its funders but omits their role would fall to not_reported, which
+    under-credits it.
+
+    '
+- id: 18b
+  item_no: 18
+  label: Conflicts of interest and financial disclosures for all authors
+  section: open_science
+  element: conflicts
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'Conflicts of interest and financial disclosures are declared, and the declaration
+    covers every author.
+
+    '
+  required_elements:
+  - id: 18b.e1
+    kind: core
+    text: 'Conflicts of interest and financial disclosures are declared for all of the
+      authors.
+
+      '
+  signal_terms:
+  - conflict of interest
+  - competing interests
+  - declares no
+  - disclosures
+  - consultant for
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    `partial` is arithmetically unreachable and must not be returned. The element permits
+    no Not applicable, so the item is satisfied only on Yes. reported: a disclosure statement
+    that covers all authors, including an explicit declaration that there are none. not_reported:
+    no disclosure statement, or one that covers only some authors or leaves it unclear
+    whether it extends to all - the element asks for all authors, so partial coverage
+    does not meet it.
+
+    '
+- id: 18c
+  item_no: 18
+  label: Where the study protocol can be accessed, or that none was prepared
+  section: open_science
+  element: protocol
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 18d
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The report settles the protocol question in one place: it either tells the
+    reader where the study protocol can be obtained, or says outright that no protocol
+    was written or none was made public.
+
+    '
+  required_elements:
+  - id: 18c.e1
+    kind: core
+    text: 'The manuscript reports whether a study protocol is available and, if it is,
+      where to get hold of it, for example by citing its publication, pointing to a supplementary
+      file, or naming a public repository such as the Open Science Framework. A plain
+      statement that no protocol was drawn up, or that none was made public, satisfies
+      this element just as well.
+
+      '
+  signal_terms:
+  - protocol
+  - prespecified
+  - published protocol
+  - no protocol
+  - study plan
+  - Open Science Framework
+  assessor_notes: 'This leaf is BINARY. It carries a single element, so the arithmetic
+    can only return reported or not_reported, and partial is unreachable for it. Score
+    reported when the manuscript points to where the protocol lives or states that there
+    was none, following the tool''s instruction that an explicit declaration of no protocol
+    counts as a Yes. Score not_reported when the protocol is never mentioned at all, which
+    is the common case. External resources are allowed here but the pointer has to be
+    specific and resolvable, meaning a URL, a DOI, a repository name with stated retrieval
+    conditions, or full publication details. A bare offer such as availability from the
+    authors on reasonable request is the platitude the guideline warns against and does
+    not meet the element. The reference reviews score it the same way. Version 0.1.0 also
+    asked for a summary of protocol deviations; the official tool has no such element,
+    so it is dropped rather than carried as a departure.
+
+    '
+- id: 18d
+  item_no: 18
+  label: 'Study registration: register name and number, or a statement of non-registration'
+  section: open_science
+  element: registration
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 18c
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The report gives the study''s registration details, naming both the register
+    and the identifier issued by it, or states plainly that the study was never registered.
+
+    '
+  required_elements:
+  - id: 18d.e1
+    kind: core
+    text: 'The manuscript supplies the study''s registration information, that is the
+      name of the register together with the registration identifier. A clear statement
+      that the study was not registered satisfies this element equally.
+
+      '
+  signal_terms:
+  - registered
+  - registration number
+  - NCT
+  - ClinicalTrials.gov
+  - PROSPERO
+  - not registered
+  - OSF
+  assessor_notes: 'This leaf is BINARY. It has one element only, so partial can never
+    be produced arithmetically and the verdict is either reported or not_reported. Score
+    reported when both the register and the identifier are given, or when non-registration
+    is stated explicitly, which the tool directs be treated as a Yes. Score not_reported
+    when registration is never addressed, and also when a study merely claims to be registered
+    without naming the register or giving the number, since the single element is then
+    unmet and there is no partial band to fall into. Judge this leaf on its own terms
+    and not through 18c: telling the reader where a protocol sits is not the same as registering
+    the study. Where the registration is identified by an external record, the pointer
+    must be specific and resolvable, such as a trial identifier, a registry URL, or a
+    DOI; an unsupported promise that details are available from the authors on request
+    does not satisfy the element.
+
+    '
+- id: 18e
+  item_no: 18
+  label: Availability of the study data
+  section: open_science
+  element: data_sharing
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 18f
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The report explains whether the study data can be obtained and from where,
+    and when the data cannot be released it says why not.
+
+    '
+  required_elements:
+  - id: 18e.e1
+    kind: core
+    text: 'The manuscript sets out the availability of the study data, including where
+      those data are held and how a reader would reach them. Where the manuscript says
+      the data cannot be shared, it has to give the reasons behind that restriction for
+      this element to count as met.
+
+      '
+  signal_terms:
+  - data availability
+  - publicly available
+  - repository
+  - upon reasonable request
+  - cannot be shared
+  - restricted access
+  assessor_notes: 'This leaf is BINARY. A single element means the arithmetic yields only
+    reported or not_reported, never partial. Score reported when the manuscript names
+    where the data sit and how to obtain them, or when it states that the data cannot
+    be shared and explains why, which is the condition the tool attaches to a Yes in that
+    situation. Score not_reported when there is no data availability statement, and equally
+    when a non-sharing statement is offered with no reason given, because the tool makes
+    the reason part of what earns the Yes. The element may be satisfied by a pointer to
+    something outside the manuscript, but the pointer must be specific and resolvable:
+    a URL, a DOI, an accession number, or a named repository or custodian with the conditions
+    for retrieval stated. Availability from the authors on reasonable request, with nothing
+    said about what makes a request reasonable, is named in the guideline as a platitude
+    to avoid and is scored as not meeting the element, consistent with the reference reviews.
+    Version 0.1.0 additionally asked for a data dictionary and for reasons as a separate
+    conditional element; the tool folds the reasons into this one element and does not
+    ask for a dictionary, so neither is retained.
+
+    '
+- id: 18f
+  item_no: 18
+  label: Availability of the analytical code
+  section: open_science
+  element: code_sharing
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 18e
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The report explains whether the analytical code behind the results can be obtained
+    and where it is kept, with enough detail about the software involved for a reader
+    to know what they would be retrieving.
+
+    '
+  required_elements:
+  - id: 18f.e1
+    kind: core
+    text: 'The manuscript sets out the availability of the analytical code, including
+      where the code can be found, for instance a named code repository, a DOI, or a link,
+      along with details of the software and packages it relies on.
+
+      '
+  signal_terms:
+  - code availability
+  - GitHub
+  - repository
+  - R version
+  - Python
+  - scikit-learn
+  - packages
+  - available from the authors
+  assessor_notes: 'This leaf is BINARY. With one element there is no partial band available
+    to the arithmetic; the outcome is reported or not_reported. Score reported when the
+    manuscript says where the analytical code can be obtained, with the software and packages
+    identified. Score not_reported when code availability is never addressed, and also
+    when only the software used is listed with no indication of where any code resides,
+    since locating the code is the substance of the element. Unlike 18c, 18d and 19, the
+    tool records no statement-of-absence route to a Yes here, so a flat assertion that
+    code is unavailable, with no location and no retrieval conditions, leaves the element
+    unmet. A pointer outside the manuscript is acceptable and the repository is never
+    fetched or verified, but it must be specific and resolvable: a repository URL, a DOI,
+    or a named archive with stated retrieval conditions. Code available from the corresponding
+    author, unqualified, is the platitude the guideline tells authors to avoid and does
+    not satisfy the element. Version 0.1.0 split this across three elements covering location,
+    software versions, and computing environment; the tool has one, so the extra two are
+    dropped rather than kept as departures.
+
+    '
+- id: '19'
+  item_no: 19
+  label: Patient and public involvement, or a statement of none
+  section: ppi
+  element: ppi
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'The report describes how patients or members of the public took part in the
+    study, across planning, design, conduct, reporting or dissemination, or says plainly
+    that they took no part in it.
+
+    '
+  required_elements:
+  - id: 19.e1
+    kind: core
+    text: 'The manuscript describes the way patients or the public were involved in planning,
+      designing, conducting, reporting or disseminating the study, for example by reporting
+      against the GRIPP2 statement. An explicit statement that patients and the public
+      were not involved satisfies this element as well.
+
+      '
+  signal_terms:
+  - patient and public involvement
+  - PPI
+  - patient representatives
+  - GRIPP2
+  - no patient involvement
+  - lay advisory
+  assessor_notes: 'This leaf is BINARY. Only one element sits under it, so partial is
+    arithmetically unreachable and the verdict is reported or not_reported. Score reported
+    when the manuscript describes what patients or the public actually did and at which
+    stage, or when it declares that there was no involvement, which the tool directs be
+    scored as a Yes. Score not_reported when the manuscript simply says nothing, which
+    is a different thing from declaring no involvement and is why this leaf scored zero
+    across all 93 studies in the reference review. Silence is not_reported and never not_applicable.
+    An involvement claim with no account of what was done, and no stage named, also falls
+    to not_reported here, because the single element is unmet and there is no partial
+    band. Where involvement is documented outside the manuscript, for example in a GRIPP2
+    report held elsewhere, the pointer has to be specific and resolvable, such as a URL,
+    a DOI, or a named repository with stated retrieval conditions; an offer of details
+    from the authors on request does not satisfy the element. Version 0.1.0 also asked
+    whether findings were presented back to patients or the public; the tool has no such
+    element and it is dropped.
+
+    '
+- id: 20a
+  item_no: 20
+  label: Flow of participants, with outcome counts and follow-up summary
+  section: results
+  element: participant_flow
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The study shows how participants travelled from the starting group to the analysed
+    sample, states how many did and did not go on to have the outcome, and, where participants
+    were followed over time, summarises how long that follow-up lasted.
+
+    '
+  required_elements:
+  - id: 20a.e1
+    kind: core
+    text: 'The passage of participants through the study is set out, from the group they
+      were drawn from through the successive stages that produced the analysed sample.
+      A flow diagram serves this purpose.
+
+      '
+  - id: 20a.e2
+    kind: conditional
+    trigger: the outcome is binary, categorical or time-to-event rather than continuous
+    text: 'The count of participants who experienced the outcome and the count of those
+      who did not are both given.
+
+      '
+  - id: 20a.e3
+    kind: conditional
+    trigger: participants were followed over time (prognostic studies, and diagnostic
+      studies whose reference outcome is established during follow-up)
+    text: 'Follow-up duration is summarised.
+
+      '
+  signal_terms:
+  - flow diagram
+  - of these
+  - were excluded
+  - final cohort
+  - CONSORT-style
+  - median follow-up
+  - events occurred
+  assessor_notes: 'Three elements, following the official tool. The tool credits the item
+    when every element is scored Yes or Not applicable. e2 is Not applicable when the
+    outcome is measured on a continuous scale; e3 is Not applicable when there was no
+    follow-up, as in a cross-sectional diagnostic study. Score e1 and e2 independently:
+    a narrative or diagrammatic account of the flow does NOT on its own discharge e2 -
+    the numbers with and without the outcome must themselves be stated or directly recoverable
+    from the reported figures. reported: the flow is traceable and the applicable outcome
+    counts and follow-up summary are present. partial: a final analysed sample size with
+    no account of how it was arrived at, or a flow with the outcome counts absent. not_reported:
+    only an analysed n appears. A flow diagram satisfies e1 when its steps are legible
+    in the ingested text; if the figure did not survive ingestion, say so in the rationale
+    rather than penalising the study silently.
+
+    '
+- id: 20b
+  item_no: 20
+  label: Participant characteristics, including missing data and differences across demographic
+    groups
+  section: results
+  element: participant_characteristics
+  role: null
+  dev_eval: DE
+  paired_with:
+  - '11'
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The study describes who was actually analysed - their basic demographics, the
+    distribution of each predictor that ended up in the model, how much data were missing,
+    and whether the characteristics differ between the demographic groups that matter
+    for the target population.
+
+    '
+  required_elements:
+  - id: 20b.e1
+    kind: core
+    text: 'Basic demographic characteristics of the analysed participants are given.
+
+      '
+  - id: 20b.e2
+    kind: core
+    text: 'Summary statistics are given for every predictor that appears in the final
+      model that was developed or evaluated.
+
+      '
+  - id: 20b.e3
+    kind: core
+    text: 'Differences between the key demographic groups are described.
+
+      '
+  - id: 20b.e4
+    kind: core
+    departure: 'Not a separate element in the official tool, but the TRIPOD+AI item text
+      for 20b names the amount of missing data among the characteristics to be reported,
+      and the Kuijten reference review scores missing predictor and missing outcome data
+      at this item.
+
+      '
+    text: 'The extent of missing data among the analysed participants is quantified -
+      how many, or what proportion, were missing predictor values and outcome data.
+
+      '
+  signal_terms:
+  - Table 1
+  - baseline characteristics
+  - median (IQR)
+  - n (%)
+  - by cohort
+  - missing values
+  - demographics
+  assessor_notes: 'Three elements from the official tool plus one departure element. The
+    tool credits the item only when every element is scored Yes; it permits no Not applicable
+    here. For e3, authors who state that differences across demographic groups are not
+    relevant AND give their reason have satisfied the element - score that as met. e4
+    is the departure: it is not a tool element, but item 20b''s own text names the amount
+    of missing data and the reference review operationalises missingness at this item,
+    so it is retained. reported: demographics, per-predictor summaries, the missing-data
+    quantities, and the demographic-group comparison are all present. partial: a characteristics
+    table that omits the missing-data quantities or says nothing about differences between
+    demographic groups - the usual partial. not_reported: no characteristics of the analysed
+    sample are given.
+
+    '
+- id: 20c
+  item_no: 20
+  label: Comparison of predictor and outcome distributions against the development data
+  section: results
+  element: distribution_comparison
+  role: evaluation-only
+  dev_eval: E
+  paired_with:
+  - '16'
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'An evaluation study puts its own participants side by side with those of the
+    study that developed the model - their demographics, their values on the model''s
+    predictors, and their outcomes - so a reader can tell whether a difference in performance
+    reflects a different population rather than a failing model.
+
+    '
+  required_elements:
+  - id: 20c.e1
+    kind: core
+    text: 'Demographic characteristics of the participants in the evaluation sample are
+      presented together with the corresponding characteristics from the original development
+      study, age and sex or gender at a minimum.
+
+      '
+  - id: 20c.e2
+    kind: core
+    text: 'The distribution of each predictor in the model is presented for the evaluation
+      participants together with its distribution in the original development study.
+
+      '
+  - id: 20c.e3
+    kind: core
+    text: 'The outcomes of the evaluation participants are presented together with the
+      outcomes of the original development study.
+
+      '
+  signal_terms:
+  - compared with the development cohort
+  - original cohort
+  - derivation cohort
+  - distribution differed
+  - versus development
+  assessor_notes: 'Three elements, following the official tool, which records no aggregate
+    scoring rule of its own for this item and permits no Not applicable on any element;
+    the leaf therefore scores by the standard arithmetic over the three. Each element
+    requires that the development-study figures actually appear alongside the evaluation
+    figures - values reproduced from the development publication, or a table that carries
+    both columns. reported: demographics, predictor distributions and outcomes all shown
+    against the development data. partial: the evaluation sample characterised fully with
+    only some of the three set against the development study. not_reported: the evaluation
+    cohort described on its own, with the development data mentioned in prose but never
+    compared - the case in every study in both reference reviews. This leaf applies to
+    any study that performs an evaluation, including an evaluation nested inside a development
+    study.
+
+    '
+- id: '21'
+  item_no: 21
+  label: Number of participants and outcome events in each analysis
+  section: results
+  element: analysis_counts
+  role: null
+  dev_eval: DE
+  paired_with:
+  - '10'
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: true
+  elements_source: ee_light
+  intent: 'Every analysis carries its own denominator and its own event count, and the
+    study states them analysis by analysis - development, hyperparameter tuning, evaluation
+    - because they diverge after data are partitioned and after missing values are handled.
+
+    '
+  required_elements:
+  - id: 21.e1
+    kind: core
+    text: 'The number of participants entering each analysis is stated for that analysis.
+
+      '
+  - id: 21.e2
+    kind: conditional
+    trigger: the outcome is binary, categorical or time-to-event rather than continuous
+    text: 'The number of outcome events in each analysis is stated for that analysis.
+
+      '
+  signal_terms:
+  - training set n
+  - test set
+  - of whom
+  - events in the training
+  - tuning set
+  - per fold
+  assessor_notes: 'Two elements, following the official tool, which credits the item when
+    both are scored Yes or Not applicable. e2 is Not applicable when the outcome is continuous,
+    so that no events exist to count. reported: participant numbers, and event numbers
+    where events exist, given for every analysis the study performed. partial: an overall
+    n and event count with the per-analysis numbers missing, or partition sizes given
+    without their event counts - the standard partial. not_reported: a single overall
+    sample size and nothing analysis-specific. This leaf concerns the numbers actually
+    achieved; justification of the sample size belongs to leaf 10.
+
+    '
+- id: '22'
+  item_no: 22
+  label: Full prediction model provided to allow prediction, third-party evaluation, and
+    implementation
+  section: results
+  element: model_specification
+  role: development-only
+  dev_eval: D
+  paired_with:
+  - 12g
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'A development study hands the model over: enough detail for someone else to
+    compute predictions for new individuals, and a statement of what may and may not be
+    done with it.
+
+    '
+  required_elements:
+  - id: 22.e1
+    kind: core
+    text: 'For each prediction model presented, the study supplies what is needed to apply
+      it to new individuals - an equation, code, a stored model object, or an interface
+      to call it.
+
+      '
+  - id: 22.e2
+    kind: core
+    text: 'Any limits on obtaining or re-using the model are described, such as its being
+      openly available or held under proprietary terms.
+
+      '
+  signal_terms:
+  - model equation
+  - coefficients
+  - nomogram
+  - web calculator
+  - available at
+  - API
+  - model object
+  - proprietary
+  assessor_notes: 'Two elements, following the official tool, which credits the item only
+    when both are scored Yes and permits no Not applicable. Carry the tool''s allowance
+    on e1: where the model cannot be released publicly and the authors say so, that declaration
+    satisfies e1. reported: the model is obtainable and runnable from what is provided,
+    or its unavailability is declared, and the access or re-use terms are stated. partial:
+    usable model detail with no word on access or re-use conditions, or terms stated with
+    no model detail. not_reported: neither is given - variable importance plots do not
+    constitute a model. Governed by the external_resource_policy: a specific repository
+    or DOI satisfies e1 without the artifact being fetched.
+
+    '
+- id: 23a
+  item_no: 23
+  label: Performance estimates with confidence intervals, including key subgroups
+  section: results
+  element: performance_results
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 12e
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The results give the model''s measured performance as estimates carried by
+    confidence intervals: how well it discriminates, how well it is calibrated shown as
+    a plot as well as numerically, whatever further measures the methods promised, and
+    those same measures again inside any subgroup the study treats as key.
+
+    '
+  required_elements:
+  - id: 23a.e1
+    kind: core
+    text: 'A measure of how well the model discriminates - the C-index or area under the
+      ROC curve, for instance - is reported with a confidence interval, or a standard
+      error, beside it.
+
+      '
+  - id: 23a.e2
+    kind: core
+    text: 'Model calibration is both quantified and displayed: a calibration plot is shown,
+      together with numerical summaries such as the calibration slope and intercept, a
+      calibration table, or the ratio of observed to expected outcomes.
+
+      '
+  - id: 23a.e3
+    kind: core
+    text: 'Every remaining performance measure that the methods said would be computed
+      is reported as an estimate with a confidence interval.
+
+      '
+  - id: 23a.e4
+    kind: conditional
+    trigger: the study has key subgroups of interest, such as sociodemographic groups
+    text: 'The performance measures named in the methods are reported again, with confidence
+      intervals, within each subgroup the study treats as key.
+
+      '
+  signal_terms:
+  - AUC
+  - 95% CI
+  - calibration plot
+  - decision curve
+  - in the test set
+  - subgroup analysis
+  - Brier
+  assessor_notes: 'Scoring carried across from the tool: the item counts as adherent when
+    every element is Yes or Not applicable, and e4 is Not applicable where no key subgroup
+    is relevant to the model. reported: discrimination with an interval, calibration described
+    and plotted, all other promised measures with intervals, and subgroup estimates wherever
+    subgroups are in play. partial: some but not all elements are met - typically discrimination
+    with an interval but calibration missing or only one of plotted and quantified, which
+    is why this item''s reported rate in the reference reviews is about 14%. Point estimates
+    without any interval fail e1 and e3 (the tool requires an interval on every measure);
+    such a study is partial only if calibration (e2) or a triggered e4 is met, and otherwise
+    not_reported. not_reported: no element met, including performance asserted with no
+    estimates and bare point estimates with no calibration. Do not credit measures under e3 that the methods
+    never specified in 12e; score consistency between the two.
+
+    '
+- id: 23b
+  item_no: 23
+  label: Results of any heterogeneity in performance across clusters
+  section: results
+  element: cluster_heterogeneity_results
+  role: null
+  dev_eval: DE
+  paired_with:
+  - 12d
+  applicability: conditional
+  applicability_rule: 'not_applicable when the data are unclustered, so no between-cluster
+    heterogeneity in performance could be examined - mirroring leaf 12d''s condition.
+    Where the data ARE clustered, the leaf applies: the item is phrased "if examined",
+    but a study with clustered data that never examined heterogeneity is not_reported,
+    matching how both reference reviews scored it.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'Where performance was checked for variation from cluster to cluster, the findings
+    of that check are given, with confidence intervals attached.
+
+    '
+  required_elements:
+  - id: 23b.e1
+    kind: conditional
+    trigger: heterogeneity in model performance across clusters was examined
+    text: 'The findings of the between-cluster heterogeneity assessment are reported with
+      confidence intervals - a prediction interval from internal-external cross-validation,
+      or a forest or bubble plot, for instance.
+
+      '
+  signal_terms:
+  - by centre
+  - across hospitals
+  - between-study
+  - random effects
+  - prediction interval
+  - heterogeneity in performance
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    partial is arithmetically unreachable and must not be returned. reported: per-cluster
+    or between-cluster performance results presented with confidence intervals. not_reported:
+    clustered data with no such results - the case in every study in both reference reviews
+    - or per-centre numbers with no interval and no summary of the variation. The tool''s
+    own instruction is that this element is Not applicable where heterogeneity across
+    clusters was never examined; in this spec that decision is taken at leaf level by
+    applicability_rule, so consult it first, and score consistently with 12d - if 12d
+    is not_applicable, this leaf is too.
+
+    '
+- id: '24'
+  item_no: 24
+  label: Results of any model updating, including the updated model and its performance
+  section: results
+  element: model_updating_results
+  role: evaluation-only
+  dev_eval: E
+  paired_with:
+  - 12f
+  applicability: conditional
+  applicability_rule: 'not_applicable when no model updating was performed - mirroring
+    leaf 12f. If the model was recalibrated or refitted in any way following the evaluation,
+    the leaf APPLIES.
+
+    '
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'Where the evaluation led to the model being changed, the paper hands over the
+    changed model in a form a reader could actually predict with, and says how well that
+    changed version performed.
+
+    '
+  required_elements:
+  - id: 24.e1
+    kind: core
+    text: 'The updated model is given in enough detail that predictions could be generated
+      from it for new individuals.
+
+      '
+  - id: 24.e2
+    kind: conditional
+    trigger: the model was updated
+    text: 'How the updated model performs is reported, at minimum its discrimination and
+      its calibration.
+
+      '
+  signal_terms:
+  - after recalibration
+  - updated model
+  - revised coefficients
+  - recalibrated performance
+  - intercept
+  assessor_notes: 'reported: the updated model is provided in usable detail and its performance
+    after updating is reported. partial: recalibrated performance reported while the updated
+    model itself is never given - the usual partial - or the reverse. not_reported: an
+    update is implied but neither the model nor its performance appears. Scoring carried
+    across from the tool: e1 counts as Yes where the manuscript states that updating was
+    not needed, and e2 is Not applicable where no updating was carried out. If 12f is
+    not_applicable, this leaf is too.
+
+    '
+- id: '25'
+  item_no: 25
+  label: Overall interpretation of results, including fairness, against objectives and
+    prior studies
+  section: discussion
+  element: interpretation
+  role: null
+  dev_eval: DE
+  paired_with:
+  - '14'
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The discussion says what the main findings mean for the objectives the study
+    set itself - fairness included, in terms of what the model does for particular sociodemographic
+    groups - and sets those findings beside what earlier work had already established.
+
+    '
+  required_elements:
+  - id: 25.e1
+    kind: core
+    text: 'The paper interprets its main findings against the objectives it set out, and
+      that interpretation takes up questions of fairness, such as what the results mean
+      for particular sociodemographic groups.
+
+      '
+  - id: 25.e2
+    kind: core
+    text: 'The main findings are also discussed against what earlier studies found, including
+      any existing models and the performance they achieved.
+
+      '
+  signal_terms:
+  - our findings
+  - consistent with
+  - in contrast to previous
+  - compared with prior models
+  - may be explained by
+  - fairness
+  assessor_notes: 'The tool scores this item as adherent only when both elements are Yes.
+    reported: an interpretation anchored to the study''s objectives that also addresses
+    fairness, plus a discussion set against previous studies. partial: one element without
+    the other - most often a substantive interpretation and comparison with earlier models
+    in which fairness is never raised, which fails e1. not_reported: no interpretive discussion
+    at all. Fairness is not a standalone element here: it is scored inside e1, on the
+    restricted basis the tool uses, so an interpretation that omits fairness fails e1
+    even when the objectives are otherwise well addressed. This is a deliberate, twice-reproduced
+    difference from 0.1.0, which made fairness its own required element; the item''s "including
+    issues of fairness" wording is still enforced, through e1.
+
+    '
+- id: '26'
+  item_no: 26
+  label: Study limitations and their effects on bias, uncertainty, and generalizability
+  section: discussion
+  element: limitations
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The discussion names the weaknesses of this study - an unrepresentative sample,
+    too few participants or events, overfitting, missing or poor data - and what they
+    do to bias, to statistical uncertainty, and to how far the findings travel.
+
+    '
+  required_elements:
+  - id: 26.e1
+    kind: core
+    text: 'The manuscript names and discusses the weaknesses of the study.
+
+      '
+  signal_terms:
+  - limitations
+  - our study has several limitations
+  - retrospective design
+  - single-centre
+  - overfitting
+  - may not generalise
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    partial is arithmetically unreachable and must not be returned. reported: a substantive
+    discussion of this study''s own weaknesses - representativeness, sample size, overfitting,
+    missing data or data quality, whichever of these actually apply. not_reported: no
+    limitations discussed, or a formulaic sentence that names no concrete weakness of
+    this particular study. The tool asks one question here, whether limitations are discussed;
+    tracing each limitation through to its consequence for bias, uncertainty or generalizability
+    is what the item text asks for and strengthens the report, but the tool does not make
+    it a separate element, so do not withhold Yes on that ground alone.
+
+    '
+- id: 27a
+  item_no: 27
+  label: How poor-quality or unavailable input data should be handled at implementation
+  section: discussion
+  element: usability_input_data
+  role: development-only
+  dev_eval: D
+  paired_with:
+  - '11'
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The paper says what a user should do at the moment the model would be applied
+    to a patient when a predictor value cannot be obtained, and what to do when the input
+    that is available is of poor quality - the question that decides whether the model
+    can be used at all in practice.
+
+    '
+  required_elements:
+  - id: 27a.e1
+    kind: core
+    text: 'The paper discusses what should be done about predictor values that cannot
+      be obtained at the moment the model would be applied in a routine care pathway.
+
+      '
+  - id: 27a.e2
+    kind: core
+    text: 'It also discusses how input of inadequate quality - a low-resolution image,
+      an awkward or suboptimal data format - should be dealt with once the model is put
+      into use.
+
+      '
+  signal_terms:
+  - missing at the point of care
+  - unavailable predictor
+  - in practice
+  - image quality
+  - incomplete data at deployment
+  assessor_notes: 'The tool scores this item as adherent only when both elements are Yes.
+    reported: a stated strategy for unavailable predictor values at the point of use and
+    a stated approach to poor-quality input there. partial: one of the two addressed and
+    the other not, or the problem acknowledged as a limitation with no strategy offered.
+    not_reported: neither addressed - the case in every study in both reference reviews.
+    Distinguish from leaf 11: handling missingness in the analysis dataset is not handling
+    it at the point of use, and a multiple-imputation sentence in the methods does not
+    satisfy e1.
+
+    '
+- id: 27b
+  item_no: 27
+  label: User interaction with the model and the expertise required
+  section: discussion
+  element: usability_users
+  role: development-only
+  dev_eval: D
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The paper says what a user actually has to do with the model for it to work
+    as intended, and what that user needs to know or be trained in first.
+
+    '
+  required_elements:
+  - id: 27b.e1
+    kind: core
+    text: 'The paper spells out what users are expected or required to do with the model,
+      and how, for it to be used the way it was designed to be.
+
+      '
+  - id: 27b.e2
+    kind: core
+    text: 'The level of expertise or the training a user needs in order to work with the
+      model competently is stated.
+
+      '
+  signal_terms:
+  - clinician would
+  - user
+  - training required
+  - expertise
+  - integrated into the workflow
+  - point of care
+  assessor_notes: 'The tool scores this item as adherent only when both elements are Yes.
+    reported: the required interaction described and the expertise or training stated.
+    partial: one of the two given - typically an integration vision with no account of
+    what the user does, or a note that specialist skill is needed with no description
+    of the interaction. not_reported: neither addressed - the case in every study in both
+    reference reviews.
+
+    '
+- id: 27c
+  item_no: 27
+  label: Next steps for future research, with a view to applicability and generalizability
+  section: discussion
+  element: future_research
+  role: null
+  dev_eval: DE
+  paired_with: []
+  applicability: always
+  abstract_supportable: false
+  objective_prefilter: false
+  elements_source: ee_light
+  intent: 'The paper says what should happen next for this model - further evaluation,
+    and in whom; a trial; use within the care pathway - rather than gesturing at further
+    research in general.
+
+    '
+  required_elements:
+  - id: 27c.e1
+    kind: core
+    text: 'What the work implies for future research is discussed - for example evaluation
+      in other populations or subgroups, whether the model is ready to be tested in a
+      clinical trial, or whether it is ready to be built into the care pathway.
+
+      '
+  signal_terms:
+  - future research
+  - external validation is needed
+  - prospective validation
+  - further studies
+  - before implementation
+  assessor_notes: 'This leaf carries a single required element, so it is BINARY by construction:
+    partial is arithmetically unreachable and must not be returned. reported: a next step
+    tied to this model that names at least one of (a) a population, subgroup or setting
+    in which it still needs evaluation, (b) a study design for that evaluation (external
+    or prospective validation, an impact study, a trial), or (c) a stated judgement of
+    readiness for a trial or for implementation. not_reported: no future directions;
+    the boilerplate "further research is warranted" / "external validation is needed"
+    with nothing from (a) to (c); and next steps that are only method exploration (other
+    algorithms, deep learning, more features or more data) or new outcomes for the same
+    predictors, since none of these speaks to applicability or generalizability.
+
+    '

@@ -1,19 +1,18 @@
 # Status & handoff
 
-Snapshot for picking the project back up cold. Last updated 2026-08-27.
+Snapshot for picking the project back up cold. Last updated 2026-11-17.
 
 ## Where this is
 
-**Spec 0.2.0 is a RE-BASE on the official TRIPOD+AI adherence tool (de Kanter et
-al. 2026): 131 of its 136 elements correspond one-to-one with that tool's, and
-the correspondence is enforced by tests. Four validation runs done — two under
-the superseded 0.1.0, two under 0.2.0. Test–retest between independent blind
-scorers is 0.966 (505 cells); 87% of the residual disagreement with the human
-reference review is reproduced by an independent scorer rather than being noise.
-Human adjudication of those 72 cells is UNDERWAY: 8 done, 64 to go. Not
-published anywhere.**
+**Spec 0.2.1 is the default** (four corrections from the finished human
+adjudication; 0.2.0 and 0.1.0 still load). **The adjudication of all 72
+definitional cells is FINISHED** (53 instrument, 7 both, 7 reference, 5 neither):
+of the 83 disagreements with Zamagni's coding, 72% are definitional, 14%
+instrument error, 13% noise. A targeted blind re-score under 0.2.1 (run 5) fixes
+all 7 errors the spec and prompt rules target. Prompt rule 12 is now strict
+(prompt 0.2.1). Committed locally; not published anywhere. See `../zamagni-corpus/FINDINGS.md` for every number.
 
-Forked from `target-mcp` on 2026-08-24 and retargeted to TRIPOD+AI. 81 tests
+Forked from `target-mcp` on 2026-08-24 and retargeted to TRIPOD+AI. 88 tests
 pass (`.venv/bin/python -m pytest tests/ -q`).
 
 - **Not on GitHub.** No remote configured; three commits local only.
@@ -26,7 +25,7 @@ pass (`.venv/bin/python -m pytest tests/ -q`).
 
 | Layer | State |
 |---|---|
-| Spec (`specs/tripod-ai-0.2.0.yaml`) | 64 leaves, 136 required elements, re-based on the official adherence tool; 0.1.0 retained and still loadable |
+| Spec (`specs/tripod-ai-0.2.1.yaml`) | 64 leaves, 136 required elements, re-based on the official adherence tool; 0.2.1 = 0.2.0 + four adjudication corrections; 0.2.0 and 0.1.0 retained and loadable |
 | Study-type gate | `development` 59 / `evaluation` 54 / `both` 64; declared, never inferred |
 | Element grid + derived verdict | enforced; contradictions rejected. 26 leaves are BINARY |
 | Provenance stamp | binds spec, text, prompt, model AND a digest of the verdicts |
@@ -34,9 +33,9 @@ pass (`.venv/bin/python -m pytest tests/ -q`).
 | Renders (md / html / docx) | working, stamped `TPD-…`, 8 TRIPOD checklist sections |
 | Corpus + validation tools | run four times; see `../../zamagni-corpus/FINDINGS.md` |
 | Fan-out skill | `.claude/skills/tripod-ai-checklist-fanout/` |
-| Tests | 81 passing |
+| Tests | 88 passing |
 
-## THE ADJUDICATION IS THE LIVE TASK — start here
+## The adjudication — FINISHED 2026-11-17 (kept for the record)
 
 72 cells where BOTH 0.2.0 blind passes agreed with each other and differed from
 Zamagni et al.'s human coding. Scorer noise is excluded by construction, so each
@@ -51,8 +50,7 @@ difference and keep it), `reference` (the review is right — the spec changes),
 should have applied; these are instrument DEFECTS and belong in a bug list, not
 in a disagreement rate).
 
-**Progress: 8 of 72. Leaf `21` is complete** — 7 `instrument`, 1 `neither`
-(`19_vasilache_2024`, whose corrected verdict was not filled in and should be).
+**Done: 72 of 72** (worksheet Version 18). Corrected verdicts are filled in for all 5 `neither` cells.
 
 The same data lives three places, in this order of authority:
 1. the artifact (what the user is editing)
@@ -66,7 +64,11 @@ republish the artifact without re-reading first — the page publishes new versi
 of itself every time a decision is recorded, so any local copy goes stale within
 seconds of the user clicking.
 
-## Leaf-21 bugs found while adjudicating — FIX THESE
+## Leaf-21 bugs — FIXED 2026-10-09 (prompt rules 11–13, see DECISIONS)
+
+Resolved as: exact-arithmetic-only "recoverable", per-analysis outcome-type
+triggers (Tao IS triggered — note 2 below was wrong), and evidence/grid
+coherence. Original notes kept for the record:
 
 Adjudicating one leaf surfaced three defects. They are not hypothetical; each was
 confirmed against the source text:

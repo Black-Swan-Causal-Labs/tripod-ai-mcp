@@ -14,6 +14,69 @@ it are TRIPOD+AI's own.
 
 ---
 
+## 2026-11-17 · Spec 0.2.1: four corrections from the finished adjudication
+The user approved all four spec changes recommended after the 72-cell
+adjudication. Element ids, kinds and counts are unchanged (tested), so the
+one-to-one correspondence with the de Kanter tool holds. 0.2.0 and 0.1.0 stay
+loadable; 0.2.1 is the default.
+
+- **11** — imputation software, variables and number of datasets (e2-e4) are
+  required only when MULTIPLE imputation was used, which is the official tool's
+  own trigger. A single fill (mean, regression, moving average) is credited under
+  e1 alone. Fixes Pini (reference), Tao and Vasilache (neither).
+- **23a** — the assessor note called bare point estimates `partial`, contradicting
+  the grid and the tool (an interval on every measure). Now: they fail e1 and e3,
+  and are `partial` only if calibration or a triggered e4 is met.
+- **5b** — a window defined by delivery (or outcome-ascertainment) date, with
+  follow-up ending at that event, states the end of follow-up (Li, reference).
+- **27c** — a qualifying next step names a population/setting, a study design, or
+  a readiness judgement; method exploration and new outcomes for the same
+  predictors do not count. This flips Kuhle 27c from `instrument` to `neither`
+  (corrected `not_reported`), joining Crockart and Odendaal.
+
+Item 15's two open questions (SVM cut-offs; risk groups formed from a probability)
+stay documented ambiguities, not rule changes.
+
+Verified by a targeted blind re-score (run 5, `../zamagni-corpus/compare_021.py`):
+all 7 targeted errors fixed in both independent passes. Run 5 also showed prompt
+rule 12's stratified-split clause being read two ways on leaf 21. The user chose
+the STRICT reading (prompt 0.2.1): a count is recoverable only if stated or an
+exact whole-number product; stratification does not make expected event counts
+stated. Vasilache 21 therefore moved from `neither` to `instrument`. Final tally:
+53 instrument, 7 both, 7 reference, 5 neither. — **status: done**
+
+## 2026-10-09 · The three leaf-21 defects are fixed as cross-leaf PROMPT rules
+Re-examined before fixing, two of the three turned out to be rule choices rather
+than plain bugs, so the user decided them:
+
+- **"Recoverable" = exact arithmetic only.** A total × a stated split ratio
+  gives partition sizes exactly; a percentage of a stated denominator gives a
+  count exactly. Overall events × a split ratio gives only the EXPECTED
+  per-partition count under a random split, so it does not count unless the
+  split is stated to be stratified on the outcome. This is why the original
+  "asymmetry" was right in substance — it was just unwritten. One rule, every
+  element. Rejected: strict (would have reversed four of the user's leaf-21
+  `instrument` decisions) and lenient.
+- **Outcome-type triggers are judged per analysis.** The STATUS note said Tao
+  predicts a continuous outcome so `21.e2` should not trigger. On re-reading,
+  Tao also classifies its predictions into SGA/AGA/LGA and reports accuracy for
+  them; the official tool skips the element only "if outcomes are continuous".
+  Any binary, categorical or time-to-event analysis triggers it. Tao stays
+  `partial`, matching the user's `instrument` adjudication. The STATUS note was
+  the error.
+- **Evidence must cohere with the grid** (Pini, Taeidi). A quote containing
+  what an absent element asks for must be either credited or explained in the
+  rationale. Prompt rule; the server cannot check it semantically.
+
+Put in the scaffold prompt (rules 11–13), not in leaf 21's `assessor_notes`,
+because all three apply wherever counts or outcome-type triggers occur (`2.9`,
+`20a`, `21`, …), and because leaving `tripod-ai-0.2.0.yaml` untouched keeps the
+archived 0.2.0 runs comparable. `PROMPT_TEMPLATE_VERSION` → `0.2.0`, which
+changes `prompt_hash` and so every new stamp. **No verdict changes on leaf 21
+under these rules**, so the archived runs need no re-score for these three;
+re-scoring is still owed after the rest of the adjudication. **Status: done, 1
+test.**
+
 ## 2026-08-27 · Adjudication needs a FOURTH answer: "neither"
 The worksheet first offered three verdicts per cell - the instrument is right,
 the reference review is right, both are defensible. Adjudicating leaf `21`
