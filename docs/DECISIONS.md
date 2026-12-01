@@ -14,6 +14,33 @@ it are TRIPOD+AI's own.
 
 ---
 
+## 2026-11-30 · 0.3.0: the fan-out skill is served over MCP (Skills extension)
+
+The fan-out orchestration skill used to ship only in the repo
+(`.claude/skills/`), so a `pip install` user never got it and ran the slow
+single pass. SEP-2640 (`io.modelcontextprotocol/skills`, Final 2026-09-13; an
+open MCP standard, not OpenAI's, though OpenAI shipped client support early)
+lets a server publish skills: `skills/list` + `skills/get`, files at
+`skill://<name>/SKILL.md` read through `resources/read`.
+
+- **SDK move.** The mcp Python SDK (2.3.0) has not released the extension;
+  standalone FastMCP 4.2.6 has (`fastmcp.skills.provider`). The server moves
+  from `mcp.server.fastmcp` (mcp<2) to `fastmcp>=4.2.6,<5`, which brings mcp
+  2.x. The decorator API carried over unchanged; tests now go through a real
+  in-memory `fastmcp.Client`. The old deprecated resource-only providers
+  (removed in 4.3) are not used.
+- **One source of truth.** The skill moved to
+  `tripod_ai_mcp/skills/tripod-ai-checklist-fanout/` (package data, so it is in
+  the wheel); `.claude/skills/...` is a symlink to it, guarded by a test.
+- **Graceful degradation.** Clients without the extension see the same file
+  as a plain resource; the server instructions name the URI so any agent can
+  read it.
+- **Verified** in-memory, over real stdio, and in Claude Code (desktop,
+  bundled 2.1.331), which listed `skill://tripod-ai-checklist-fanout/SKILL.md`
+  after reconnecting. 94 tests pass.
+- This is the first piece of the shared core for the TRIPOD family (AI, LLM,
+  SRMA): each server serves its own fan-out skill the same way.
+
 ## 2026-11-30 · 0.2.2: PMCID ingestion fixes from the first real-world test runs
 
 After publishing 0.2.1 we scored three fresh open-access papers outside the

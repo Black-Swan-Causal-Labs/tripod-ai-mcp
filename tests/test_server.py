@@ -5,6 +5,8 @@ import asyncio
 
 import pytest
 
+from fastmcp import Client
+
 from tripod_ai_mcp.server import mcp
 from tripod_ai_mcp.spec import load_spec
 
@@ -50,19 +52,31 @@ EXPECTED_TOOLS = {
 
 
 def _call(name, args):
-    # call_tool returns (content_blocks, structured_content)
-    return asyncio.run(mcp.call_tool(name, args))[1]
+    # Through a real in-memory MCP client (FastMCP 4), so the test sees what a
+    # connected client sees: structured content, and tool errors raised as
+    # ToolError. The server keeps its parse/assessment cache across clients.
+    async def go():
+        async with Client(mcp) as c:
+            return (await c.call_tool(name, args)).structured_content
+    return asyncio.run(go())
+
+
+def _list_tools():
+    async def go():
+        async with Client(mcp) as c:
+            return await c.list_tools()
+    return asyncio.run(go())
 
 
 def test_tool_surface_and_output_schemas():
-    tools = asyncio.run(mcp.list_tools())
+    tools = _list_tools()
     assert {t.name for t in tools} == EXPECTED_TOOLS
     # every tool declares a structured output schema
     for t in tools:
-        assert getattr(t, "outputSchema", None) is not None, t.name
+        assert getattr(t, "output_schema", None) is not None, t.name
     # submit_scaffold_verdicts takes a structured array, not a JSON string
     sub = next(t for t in tools if t.name == "submit_scaffold_verdicts")
-    assert sub.inputSchema["properties"]["items"]["type"] == "array"
+    assert sub.input_schema["properties"]["items"]["type"] == "array"
 
 
 def test_review_round_trip_structured_io():
@@ -287,9 +301,9 @@ def test_submit_usage_field_is_nullable_in_schema():
     # regression for the "None is not of type 'object'" crash: scaffold results
     # omit `usage`, whose total=False default is null; the schema must accept null
     import asyncio
-    tools = asyncio.run(mcp.list_tools())
+    tools = _list_tools()
     sub = next(t for t in tools if t.name == "submit_scaffold_verdicts")
-    usage = sub.outputSchema["properties"]["usage"]
+    usage = sub.output_schema["properties"]["usage"]
     types = {b.get("type") for b in usage.get("anyOf", [usage])}
     assert "null" in types and "object" in types
 
@@ -351,35 +365,68 @@ def test_citation_flows_from_parse_to_every_render():
     assert "Manuscript assessed:</span> cite-2" in res2["report"]["html"]
 
 
-def test_mcp_dependency_keeps_its_upper_bound():
-    """The `mcp` pin must stay bounded below 2.0 while server.py imports FastMCP.
+def test_fastmcp_dependency_is_pinned_to_the_api_the_server_uses():
+    """The server imports standalone FastMCP 4 and its skills provider.
 
-    mcp 2.0 removed `mcp.server.fastmcp`, which server.py imports at module
-    scope, so an unbounded requirement resolves to 2.x and the package fails to
-    import on a fresh install -- which is exactly what happened to the published
-    0.1.2. No ordinary test can catch that: this suite runs against whatever is
-    already in the dev venv, not against what a user would resolve. So assert
-    the constraint itself.
-
-    If you are here because you ported the server to the mcp 2.x API, update
-    this test along with the bound -- do not simply delete it.
+    History: 0.1.2 of the sibling target-mcp broke on fresh installs when mcp
+    2.0 removed `mcp.server.fastmcp`; this server pinned mcp<2 until 0.3.0 moved
+    to FastMCP 4 (which brings mcp 2.x) for Skills over MCP. The suite runs
+    against the dev venv, not what a user resolves, so assert the constraint
+    and the import it protects. If you move off FastMCP 4, update both - do
+    not simply delete this test.
     """
     import pathlib
     import re
 
-    pyproject = pathlib.Path(__file__).resolve().parent.parent / "pyproject.toml"
-    text = pyproject.read_text()
-    match = re.search(r'"(mcp\[cli\][^"]*)"', text)
-    assert match, "the mcp dependency vanished from pyproject.toml"
-    constraint = match.group(1)
-    assert "<2" in constraint, (
-        f"mcp constraint {constraint!r} has no upper bound; mcp 2.0 removed "
-        "mcp.server.fastmcp and a fresh install would fail to import"
-    )
+    root = pathlib.Path(__file__).resolve().parent.parent
+    text = (root / "pyproject.toml").read_text()
+    m = re.search(r'"(fastmcp[^"]*)"', text)
+    assert m, "the fastmcp dependency vanished from pyproject.toml"
+    assert ">=4.2" in m.group(1) and "<5" in m.group(1), m.group(1)
+    assert '"mcp[cli]' not in text, "a direct mcp pin would fight fastmcp's own"
+    src = (root / "tripod_ai_mcp" / "server.py").read_text()
+    assert "from fastmcp import FastMCP" in src
+    assert "from mcp.server.fastmcp" not in src
+    assert "from fastmcp.skills.provider import SkillsDirectoryProvider" in src
 
-    # And confirm the import the bound exists to protect is still the one used.
-    server_src = (pyproject.parent / "tripod_ai_mcp" / "server.py").read_text()
-    assert "from mcp.server.fastmcp import FastMCP" in server_src, (
-        "server.py no longer imports FastMCP from mcp.server.fastmcp -- if the "
-        "port to mcp 2.x has happened, revisit the upper bound above"
-    )
+
+def _skills_session(fn, *, extension=False):
+    from fastmcp.skills import SkillsClientExtension
+    kw = {"extensions": [SkillsClientExtension()]} if extension else {}
+
+    async def go():
+        async with Client(mcp, **kw) as c:
+            return await fn(c)
+    return asyncio.run(go())
+
+
+def test_fanout_skill_is_served_over_the_skills_extension():
+    """Skills over MCP (SEP-2640): the fan-out skill ships in the package and a
+    client that speaks the extension discovers it with skills/list, then reads
+    SKILL.md through resources/read - no repo checkout needed."""
+    async def fn(c):
+        listed = await c.list_skills()
+        got = await c.read_resource("skill://tripod-ai-checklist-fanout/SKILL.md")
+        return listed, got
+    listed, got = _skills_session(fn, extension=True)
+    entries = list(getattr(listed, "skills", listed))
+    assert [e.frontmatter.name for e in entries] == ["tripod-ai-checklist-fanout"]
+    assert entries[0].uri == "skill://tripod-ai-checklist-fanout/SKILL.md"
+    body = got[0].text
+    assert body.startswith("---\nname: tripod-ai-checklist-fanout")
+    assert "submit_scaffold_verdicts" in body
+
+
+def test_skill_is_visible_as_a_plain_resource_to_clients_without_the_extension():
+    uris = _skills_session(lambda c: c.list_resources())
+    assert "skill://tripod-ai-checklist-fanout/SKILL.md" in {str(r.uri) for r in uris}
+
+
+def test_packaged_skill_matches_the_repo_skill():
+    # .claude/skills/<name> is a symlink to the packaged copy, so there is one
+    # source of truth; guard against someone replacing it with a stale copy.
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent
+    repo = root / ".claude" / "skills" / "tripod-ai-checklist-fanout"
+    pkg = root / "tripod_ai_mcp" / "skills" / "tripod-ai-checklist-fanout"
+    assert repo.is_symlink() and repo.resolve() == pkg.resolve()

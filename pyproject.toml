@@ -1,6 +1,6 @@
 [project]
 name = "tripod-ai-mcp"
-version = "0.2.2"
+version = "0.3.0"
 description = "MCP server operationalizing the TRIPOD+AI reporting guideline (Collins et al., BMJ 2024) as a deterministic, provenanced scoring engine for clinical prediction model studies"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -13,13 +13,12 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Medical Science Apps.",
 ]
 dependencies = [
-    # Upper bound is load-bearing, not caution: mcp 2.0 removed
-    # `mcp.server.fastmcp`, which server.py imports at module scope, so an
-    # unbounded ">=1.0" resolves to 2.x and the package fails to import on a
-    # fresh install. This is not hypothetical — it broke `pip install
-    # target-mcp`, this server's sibling, the moment mcp 2.0 shipped. Lift the
-    # bound only together with a port to the 2.x server API.
-    "mcp[cli]>=1.0,<2",
+    # FastMCP 4 (standalone) since 0.3.0: it carries the Skills extension
+    # (SEP-2640) that serves the fan-out skill. 4.2 introduced the
+    # fastmcp.skills.provider API used here; the upper bound guards against an
+    # untested major. fastmcp brings mcp 2.x, which no longer has
+    # mcp.server.fastmcp - nothing here imports it any more.
+    "fastmcp>=4.2.6,<5",
     "pypdf>=5.0",
     "pdfplumber>=0.11",
     "pyyaml>=6.0",
@@ -40,4 +39,4 @@ build-backend = "setuptools.build_meta"
 include = ["tripod_ai_mcp*"]
 
 [tool.setuptools.package-data]
-tripod_ai_mcp = ["specs/*.yaml"]
+tripod_ai_mcp = ["specs/*.yaml", "skills/*/SKILL.md"]

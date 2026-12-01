@@ -10,15 +10,15 @@ definitional cells is FINISHED** (53 instrument, 7 both, 7 reference, 5 neither)
 of the 83 disagreements with Zamagni's coding, 72% are definitional, 14%
 instrument error, 13% noise. A targeted blind re-score under 0.2.1 (run 5) fixes
 all 7 errors the spec and prompt rules target. Prompt rule 12 is now strict
-(prompt 0.2.1). **0.2.1 is published** (GitHub, PyPI, MCP registry, 2026-11-30); **0.2.2** fixes PMCID ingestion found in the first real-world test runs (see DECISIONS 2026-11-30). See `../zamagni-corpus/FINDINGS.md` for every number.
+(prompt 0.2.1). **0.2.1 is published** (GitHub, PyPI, MCP registry, 2026-11-30); **0.2.2** (live) fixes PMCID ingestion found in the first real-world test runs; **0.3.0** (branch `v0.3.0-skills-over-mcp`, unreleased) moves to FastMCP 4 and serves the fan-out skill over MCP (see DECISIONS 2026-11-30). See `../zamagni-corpus/FINDINGS.md` for every number.
 
-Forked from `target-mcp` on 2026-08-24 and retargeted to TRIPOD+AI. 91 tests
+Forked from `target-mcp` on 2026-08-24 and retargeted to TRIPOD+AI. 94 tests
 pass (`.venv/bin/python -m pytest tests/ -q`).
 
 - **GitHub:** https://github.com/Black-Swan-Causal-Labs/tripod-ai-mcp (public).
-- **PyPI:** `tripod-ai-mcp` — 0.2.1 live 2026-11-30; 0.2.2 built, upload pending.
+- **PyPI:** `tripod-ai-mcp` — 0.2.2 live 2026-11-30 (0.3.0 not yet built).
 - **MCP registry:** `com.blackswancausallabs/tripod-ai-mcp` (DNS namespace, NOT
-  io.github.*) — 0.2.1 live; republish after the 0.2.2 PyPI upload.
+  io.github.*) — 0.2.2 live.
 - **Release slot:** tentatively 9 Dec 2026, "12 Days of Black Swan".
 - **Registered locally** as `tripod-ai-checklist` in `~/.claude.json`; verified
   by a real stdio handshake returning all 11 tools.
