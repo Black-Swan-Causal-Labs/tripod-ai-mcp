@@ -1323,3 +1323,17 @@ def test_retrieve_falls_back_to_ncbi_when_europepmc_is_down(monkeypatch):
     assert sm.source == "ncbi-pmc:PMC123"
     assert sm.supplement_status == "not_retrieved"
     assert any("NCBI PMC" in w for w in sm.warnings)
+
+
+def test_jats_to_text_reads_tables_in_floats_group():
+    # Regression (PMC12104976, the TRIPOD-LLM paper): NIHMS author manuscripts
+    # put every table in <floats-group> after <body>; the checklist itself was
+    # Table 2 and came out missing.
+    from tripod_ai_mcp.retrieve import jats_to_text
+    xml = b"""<article><front><article-meta><title-group><article-title>T</article-title>
+      </title-group></article-meta></front><body><sec><title>Methods</title><p>See Table 2.</p></sec></body>
+      <floats-group><table-wrap><label>Table 2:</label><caption><p>Checklist</p></caption>
+        <table><tr><th>Item</th><th>Description</th></tr><tr><td>1</td><td>Identify the study.</td></tr></table>
+      </table-wrap></floats-group></article>"""
+    t = jats_to_text(xml)
+    assert "Table 2: Checklist" in t and "1 | Identify the study." in t

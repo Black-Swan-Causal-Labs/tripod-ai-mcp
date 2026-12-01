@@ -125,6 +125,15 @@ def jats_to_text(xml_bytes: bytes) -> str:
         for child in body:
             block(child)
 
+    # Author manuscripts (NIHMS) and some publishers park every table and
+    # figure in a <floats-group> after <body>; they belong to the body text.
+    # Found on the TRIPOD-LLM paper (PMC12104976), whose checklist IS Table 2.
+    floats = root.find(".//floats-group")
+    if floats is not None:
+        for child in floats:
+            block(child)
+        out.append("")
+
     # Back matter: funding, conflicts of interest, ethics and data-availability
     # statements (TRIPOD+AI 17, 18a-18f) live here in most JATS, not in <body>.
     # Emitted under a "Declarations" heading so the section detector files it
