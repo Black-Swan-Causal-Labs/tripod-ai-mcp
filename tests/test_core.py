@@ -1250,3 +1250,76 @@ def test_spec_021_item27c_next_step_must_name_population_design_or_readiness():
 def test_default_spec_is_021():
     from tripod_ai_mcp.spec import DEFAULT_VERSION
     assert DEFAULT_VERSION == "tripod-ai-0.2.1"
+
+
+def test_jats_to_text_keeps_tables_and_back_matter():
+    # Regression (2026-11-30 test run, Liang & Luo 2025, PMC11802579): the
+    # JATS flattener read only <body> sections, so tables and every back-matter
+    # statement (funding, COI, ethics, data availability) were dropped and
+    # leaves 17 and 18a-18e read not_reported on a paper that reports them.
+    from tripod_ai_mcp.retrieve import jats_to_text
+    xml = b"""<article><front><article-meta>
+      <title-group><article-title>A model</article-title></title-group>
+      <abstract><p>Short abstract.</p></abstract>
+      <funding-group><funding-statement>Funded by grant X-1.</funding-statement></funding-group>
+    </article-meta></front>
+    <body><sec><title>Methods</title><p>We fitted a model.</p>
+      <table-wrap><label>Table 1</label><caption><p>Events by cohort.</p></caption>
+        <table><tr><th>Cohort</th><th>Events</th></tr><tr><td>Train</td><td>412</td></tr></table>
+      </table-wrap></sec>
+      <sec><title>Results</title><p>It worked.</p></sec></body>
+    <back><ack><p>We thank the nurses.</p></ack>
+      <sec sec-type="ethics-statement"><title>Ethics statement</title><p>Approved by board Y (ref 7).</p></sec>
+      <sec sec-type="COI-statement"><title>Conflict of interest</title><p>None declared.</p></sec>
+      <fn-group><fn fn-type="abbr"><p>SCLC, small cell lung cancer.</p></fn></fn-group>
+      <sec sec-type="additional-information"><title>Additional Information</title>
+        <fn-group><title>Data Availability</title><fn><p>Code is on Zenodo.</p></fn></fn-group></sec>
+      <ref-list><ref><mixed-citation>Smith 2020.</mixed-citation></ref></ref-list>
+    </back></article>"""
+    t = jats_to_text(xml)
+    assert "Table 1 Events by cohort." in t and "Train | 412" in t
+    for s in ("Code is on Zenodo.", "Funded by grant X-1.", "We thank the nurses.", "Approved by board Y (ref 7).", "None declared."):
+        assert s in t
+    assert "Smith 2020" not in t and "small cell lung cancer" not in t
+    assert t.index("Declarations") > t.index("It worked.")
+
+
+def test_jats_to_text_drops_tex_math_duplicates():
+    # Regression (PMC11784758): <alternatives> held MathML plus a full LaTeX
+    # document per formula; the LaTeX copy was ~45% of the flattened text.
+    from tripod_ai_mcp.retrieve import jats_to_text
+    xml = b"""<article xmlns:mml="http://www.w3.org/1998/Math/MathML"><front><article-meta>
+      <title-group><article-title>T</article-title></title-group></article-meta></front>
+      <body><sec><title>Methods</title><p>Split <inline-formula><alternatives>
+        <tex-math>\\documentclass{minimal}\\begin{document}$70\\%$\\end{document}</tex-math>
+        <mml:math><mml:mn>70</mml:mn><mml:mo>%</mml:mo></mml:math></alternatives></inline-formula> for training.</p></sec></body></article>"""
+    t = jats_to_text(xml)
+    assert "documentclass" not in t
+    assert "70" in t and "for training." in t
+
+
+def test_retrieve_falls_back_to_ncbi_when_europepmc_is_down(monkeypatch):
+    # Regression (2026-11-30): Europe PMC returned 502s / read timeouts for a
+    # whole session, so every parse_pmcid call failed. NCBI PMC serves the
+    # same JATS; the bundle must come from there, labelled, with supplements
+    # honestly reported as not_retrieved rather than silently absent.
+    import httpx
+    from tripod_ai_mcp import retrieve
+    xml = (b"<article><front><article-meta><title-group><article-title>T</article-title>"
+           b"</title-group><abstract><p>A.</p></abstract></article-meta></front><body>"
+           b"<sec><title>Methods</title><p>" + b"We fitted a model. " * 200 + b"</p></sec>"
+           b"<sec><title>Results</title><p>It worked.</p></sec></body></article>")
+
+    def handler(request):
+        if "europepmc" in str(request.url):
+            raise httpx.ReadTimeout("down", request=request)
+        assert request.url.params["db"] == "pmc" and request.url.params["id"] == "123"
+        return httpx.Response(200, content=xml)
+
+    real = httpx.Client
+    monkeypatch.setattr(retrieve.httpx, "Client",
+                        lambda **kw: real(transport=httpx.MockTransport(handler)))
+    sm = retrieve.retrieve_bundle("PMC123")
+    assert sm.source == "ncbi-pmc:PMC123"
+    assert sm.supplement_status == "not_retrieved"
+    assert any("NCBI PMC" in w for w in sm.warnings)

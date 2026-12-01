@@ -61,7 +61,7 @@ ELEMENTS_SOURCES = ("ee_light", "checklist_only")
 def leaves_for_study_type(spec: dict[str, Any], study_type: str) -> list[str]:
     """Leaf ids applicable to a study of this type, in spec order.
 
-    development -> DE + D    (60 leaves)
+    development -> DE + D    (59 leaves; 60 before 0.2.0 moved leaf 16 to E)
     evaluation  -> DE + E    (54 leaves)
     both        -> all       (64 leaves)
 

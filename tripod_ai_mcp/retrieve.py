@@ -3,6 +3,9 @@
 v1 covers the open-access PMC tier via Europe PMC:
   - main text as JATS XML  -> clean sectioned plain text
   - supplements via the supplementaryFiles endpoint (returned as a ZIP)
+If Europe PMC is down or slow, the main text falls back to NCBI's PMC copy
+(E-utilities efetch, same JATS), and a failed supplement fetch degrades to
+supplement_status="not_retrieved" with a warning instead of failing the parse.
 
 Honest about coverage: if no PMC-hosted supplement is found we report
 supplement_status="not_retrieved" (a supplement may still exist on the
@@ -27,7 +30,10 @@ from .ingest import (
 )
 
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
+NCBI_EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
 _TIMEOUT = 60.0
+_EPMC_MAIN_TIMEOUT = 20.0
+_SUPPL_DEADLINE = 30.0  # wall-clock cap: a trickling download never trips per-read timeouts  # fail over to NCBI fast; MCP clients time out near 60 s
 _SUPPL_EXT_ORDER = {".pdf": 0, ".docx": 1, ".doc": 2, ".xlsx": 3, ".txt": 4}
 
 
@@ -44,8 +50,23 @@ def jats_to_text(xml_bytes: bytes) -> str:
     """Render JATS XML to sectioned plain text (title, abstract, body sections)."""
     root = ET.fromstring(xml_bytes)
 
+    def text(el: ET.Element) -> list[str]:
+        # Formulas often carry the same content twice inside <alternatives>:
+        # MathML and a <tex-math> holding a full LaTeX document (preamble and
+        # all). Keep the MathML reading and skip the LaTeX copy - on PeerJ it
+        # was ~45% of the flattened text (2026-11-30 test run, PMC11784758).
+        out: list[str] = []
+        if el.text and el.tag != "tex-math":
+            out.append(el.text)
+        for child in el:
+            if child.tag != "tex-math":
+                out += text(child)
+            if child.tail:
+                out.append(child.tail)
+        return out
+
     def strip(el: ET.Element) -> str:
-        return re.sub(r"\s+", " ", "".join(el.itertext())).strip()
+        return re.sub(r"\s+", " ", "".join(text(el))).strip()
 
     out: list[str] = []
     title = root.find(".//article-meta//article-title")
@@ -55,21 +76,81 @@ def jats_to_text(xml_bytes: bytes) -> str:
     if abstract is not None:
         out += ["Abstract", strip(abstract), ""]
 
+    def table(tw: ET.Element) -> None:
+        # Tables carry what TRIPOD+AI items 20-23 ask for (characteristics,
+        # event counts, performance with CIs); dropping them made those leaves
+        # read not_reported. Rows are flattened one per line, cells " | ".
+        head = " ".join(strip(e) for e in (tw.find("label"), tw.find("caption")) if e is not None)
+        if head:
+            out.append(head)
+        for tr in tw.iter("tr"):
+            cells = [strip(c) for c in tr if c.tag in ("td", "th")]
+            if any(cells):
+                out.append(" | ".join(cells))
+        for fn in tw.iter("table-wrap-foot"):
+            out.append(strip(fn))
+
+    def block(child: ET.Element) -> None:
+        if child.tag == "sec":
+            walk(child)
+        elif child.tag in ("p", "list"):
+            out.append(strip(child))
+            for tw in child.iter("table-wrap"):  # tables nested inside a <p>
+                table(tw)
+        elif child.tag == "table-wrap":
+            table(child)
+        elif child.tag == "fn-group":
+            # PeerJ nests COI / data-availability footnotes inside a back <sec>.
+            t = child.find("title")
+            if t is not None:
+                out.append(strip(t))
+            for fn in child.iter("fn"):
+                if fn.get("fn-type") not in ("abbr", "edited-by", "reviewed-by") and strip(fn):
+                    out.append(strip(fn))
+        elif child.tag == "fig":
+            cap = " ".join(strip(e) for e in (child.find("label"), child.find("caption")) if e is not None)
+            if cap:
+                out.append(cap)
+
     def walk(sec: ET.Element) -> None:
         t = sec.find("title")
         if t is not None:
             out.append(strip(t))
         for child in sec:
-            if child.tag == "sec":
-                walk(child)
-            elif child.tag in ("p", "list"):
-                out.append(strip(child))
+            block(child)
         out.append("")
 
     body = root.find(".//body")
     if body is not None:
-        for sec in body.findall("sec"):
-            walk(sec)
+        for child in body:
+            block(child)
+
+    # Back matter: funding, conflicts of interest, ethics and data-availability
+    # statements (TRIPOD+AI 17, 18a-18f) live here in most JATS, not in <body>.
+    # Emitted under a "Declarations" heading so the section detector files it
+    # as 'other'. The reference list is deliberately left out.
+    back: list[str] = []
+    for fs in root.findall(".//article-meta//funding-group"):
+        if strip(fs):
+            back += ["Funding", strip(fs), ""]
+    for fn in root.findall(".//article-meta//author-notes/fn"):
+        if fn.get("fn-type") in ("conflict", "COI-statement", "financial-disclosure", "con") and strip(fn):
+            back += [strip(fn), ""]
+    bk = root.find(".//back")
+    if bk is not None:
+        n0 = len(out)
+        for child in bk:
+            if child.tag == "ack":
+                walk(child)
+            elif child.tag == "sec" and child.get("sec-type") != "supplementary-material":
+                walk(child)
+            elif child.tag == "fn-group":
+                block(child)
+                out.append("")
+        back += out[n0:]
+        del out[n0:]
+    if any(line.strip() for line in back):
+        out += ["Declarations"] + back
     return "\n".join(out)
 
 
@@ -158,11 +239,31 @@ def citation_from_jats(xml_bytes: bytes) -> str:
     return " ".join(parts).strip()
 
 
+def _get_jats_xml_with_source(pmcid: str, client: httpx.Client) -> tuple[bytes | None, str]:
+    """Main-text JATS from Europe PMC, else NCBI PMC. Returns (xml, source tag).
+
+    Europe PMC was down for a whole session during the 2026-11-30 test runs
+    (502s and read timeouts), which made every PMCID review fail. NCBI serves
+    the same open-access JATS through E-utilities, so it is the fallback.
+    """
+    pmcid = normalize_pmcid(pmcid)
+    try:
+        r = client.get(f"{EPMC}/{pmcid}/fullTextXML", timeout=_EPMC_MAIN_TIMEOUT)
+        if r.status_code == 200 and b"<body" in r.content:
+            return r.content, f"europepmc:{pmcid}"
+    except httpx.HTTPError:
+        pass
+    try:
+        r = client.get(NCBI_EFETCH, params={"db": "pmc", "id": pmcid[3:], "tool": "tripod-ai-mcp"})
+        if r.status_code == 200 and b"<body" in r.content:
+            return r.content, f"ncbi-pmc:{pmcid}"
+    except httpx.HTTPError:
+        pass
+    return None, ""
+
+
 def _get_jats_xml(pmcid: str, client: httpx.Client) -> bytes | None:
-    r = client.get(f"{EPMC}/{normalize_pmcid(pmcid)}/fullTextXML")
-    if r.status_code != 200 or b"<body" not in r.content:
-        return None
-    return r.content
+    return _get_jats_xml_with_source(pmcid, client)[0]
 
 
 def fetch_jats(pmcid: str, client: httpx.Client | None = None) -> str | None:
@@ -183,11 +284,23 @@ def fetch_supplements(pmcid: str, client: httpx.Client | None = None) -> list[tu
     owns = client is None
     client = client or httpx.Client(timeout=_TIMEOUT, follow_redirects=True)
     try:
-        r = client.get(f"{EPMC}/{pmcid}/supplementaryFiles")
-        if r.status_code != 200 or not r.content:
+        import time
+        t0, buf = time.monotonic(), bytearray()
+        try:
+            with client.stream("GET", f"{EPMC}/{pmcid}/supplementaryFiles") as r:
+                if r.status_code != 200:
+                    return []
+                for chunk in r.iter_bytes():
+                    buf += chunk
+                    if time.monotonic() - t0 > _SUPPL_DEADLINE:
+                        raise TimeoutError(
+                            f"Europe PMC supplement download exceeded {_SUPPL_DEADLINE:.0f}s")
+        except httpx.HTTPError:
+            return []  # service down: caller reports not_retrieved, never none_exists
+        if not buf:
             return []
         try:
-            zf = zipfile.ZipFile(io.BytesIO(r.content))
+            zf = zipfile.ZipFile(io.BytesIO(bytes(buf)))
         except zipfile.BadZipFile:
             return []
         files: list[tuple[str, bytes]] = []
@@ -231,13 +344,14 @@ def retrieve_bundle(
     """
     pmcid = normalize_pmcid(pmcid)
     with httpx.Client(timeout=_TIMEOUT, follow_redirects=True) as client:
-        xml = _get_jats_xml(pmcid, client)
+        xml, source = _get_jats_xml_with_source(pmcid, client)
         if not xml:
             raise RuntimeError(
-                f"No JATS full text available for {pmcid} from Europe PMC "
-                "(article may not be open access). Supply the document directly."
+                f"No JATS full text available for {pmcid} from Europe PMC or NCBI PMC "
+                "(article may not be open access, or both services are unreachable). "
+                "Supply the document directly."
             )
-        main = parse_text(jats_to_text(xml), source=f"europepmc:{pmcid}",
+        main = parse_text(jats_to_text(xml), source=source,
                           manuscript_id=pmcid)
         main.citation = citation_from_jats(xml)
 
@@ -245,7 +359,21 @@ def retrieve_bundle(
             main.supplement_status = "not_checked"
             return main
 
-        raw = fetch_supplements(pmcid, client=client)
+        failover_note = ""
+        if source.startswith("europepmc:"):
+            try:
+                raw = fetch_supplements(pmcid, client=client)
+            except TimeoutError as e:
+                raw = []
+                failover_note = (f"{e}; supplements were not fetched. "
+                                 "Pass them via parse_manuscript if you have them.")
+        else:
+            # Europe PMC just failed for the main text; its supplement endpoint
+            # would only burn another timeout. Report honestly and move on.
+            raw = []
+            failover_note = (
+                "Main text came from NCBI PMC because Europe PMC was unreachable; "
+                "supplements were not fetched. Pass them via parse_manuscript if you have them.")
 
     supplements: list[tuple[str, str, int | None]] = []
     skipped: list[str] = []
@@ -270,4 +398,6 @@ def retrieve_bundle(
     bundle = build_bundle(main, supplements, supplement_status=status)
     if skipped:
         bundle.warnings.append(f"Supplement files skipped: {skipped}")
+    if failover_note:
+        bundle.warnings.append(failover_note)
     return bundle

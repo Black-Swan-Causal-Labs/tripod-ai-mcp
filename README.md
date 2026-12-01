@@ -43,7 +43,7 @@ applicable leaf set depends on what kind of study this is:
 
 | `study_type` | applicable leaves |
 |---|---|
-| `development` | 60 |
+| `development` | 59 |
 | `evaluation` | 54 |
 | `both` | 64 |
 

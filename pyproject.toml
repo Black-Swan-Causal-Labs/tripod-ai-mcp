@@ -1,6 +1,6 @@
 [project]
 name = "tripod-ai-mcp"
-version = "0.2.1"
+version = "0.2.2"
 description = "MCP server operationalizing the TRIPOD+AI reporting guideline (Collins et al., BMJ 2024) as a deterministic, provenanced scoring engine for clinical prediction model studies"
 requires-python = ">=3.11"
 license = "Apache-2.0"

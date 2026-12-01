@@ -29,7 +29,7 @@ denominator:
 
 | study_type | leaves |
 |---|---|
-| `development` | 60 |
+| `development` | 59 |
 | `evaluation` | 54 |
 | `both` | 64 |
 
@@ -75,7 +75,7 @@ was reported is far more coherent when the same subagent just judged whether the
 method was specified. Keep the 12a–12g analytical-methods block together for the
 same reason.
 
-Default grouping for a 60-leaf development study:
+Default grouping for a 59-leaf development study:
 
     B01: 1, 2.1, 2.2, 2.3
     B02: 2.4, 2.5, 2.6, 2.7
@@ -91,7 +91,7 @@ Default grouping for a 60-leaf development study:
     B12: 12d, 23b              ← clustering: method ↔ result
     B13: 12e, 23a              ← performance measures ↔ performance estimates
     B14: 13, 15, 22            ← imbalance, model output, model hand-over
-    B15: 16, 17, 20a
+    B15: 17, 20a
     B16: 18a, 18b, 18c, 18d
     B17: 18e, 18f, 19
     B18: 26, 27b, 27c

@@ -59,7 +59,7 @@ mcp = FastMCP(
         "render_checklist / render_checklist_docx / render_checklist_html "
         "re-render the same stamped artifact on demand.) "
         "STUDY TYPE IS REQUIRED AND SETS THE DENOMINATOR: pass "
-        "study_type='development' (60 leaves), 'evaluation' (54), or 'both' "
+        "study_type='development' (59 leaves), 'evaluation' (54), or 'both' "
         "(64). The published D/E tags mean the applicable leaf set differs by "
         "study type, so a wrong study_type silently mis-scopes every rate. A "
         "train/test split, bootstrap, or k-fold CV within ONE dataset is "
@@ -372,7 +372,7 @@ def assess_manuscript(
     batched pass. `document` is a path, raw text, or a text_sha256 returned by
     parse_manuscript.
 
-    `study_type` is REQUIRED and sets the denominator: 'development' (60
+    `study_type` is REQUIRED and sets the denominator: 'development' (59
     leaves), 'evaluation' (54), or 'both' (64). It is not inferred, because
     getting it wrong mis-scopes every rate computed from the result. A
     train/test split, bootstrap or k-fold CV inside one dataset is INTERNAL

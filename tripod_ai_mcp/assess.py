@@ -267,7 +267,7 @@ def select_leaves(
     explainable:
 
     1. Study type. The published D / E / D;E tag means a development-only study
-       is scored on 60 leaves, an evaluation-only study on 54, and a study doing
+       is scored on 59 leaves, an evaluation-only study on 54, and a study doing
        both on all 64. Leaves dropped here are NOT `not_applicable` verdicts -
        they were never in this study's checklist - so they are reported as
        excluded with the tag that excluded them.

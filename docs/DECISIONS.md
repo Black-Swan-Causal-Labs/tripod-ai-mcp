@@ -14,6 +14,47 @@ it are TRIPOD+AI's own.
 
 ---
 
+## 2026-11-30 · 0.2.2: PMCID ingestion fixes from the first real-world test runs
+
+After publishing 0.2.1 we scored three fresh open-access papers outside the
+Zamagni corpus, end to end, the way a user would (fan-out, pinned
+claude-sonnet-5-5, stamped render): SMART-HPV (Lancet Reg Health W Pac 2025,
+PMC11802380, `both`), Liang & Luo (Front Med 2025, PMC11802579, `development`)
+and EL kati et al. (PeerJ CS 2024, PMC11784758, `development`). Renders are in
+`../test-runs/`. The scoring held up; the **JATS flattener did not**:
+
+1. **Back matter and tables were dropped.** `jats_to_text` read only `<body>`
+   sections, so every table and every `<back>` statement (funding, COI, ethics,
+   data availability) vanished. On Liang & Luo, leaves 17 and 18a-18e scored
+   not_reported on a paper that reports them. Tables carry what items 20-23 ask
+   for. Fix: tables flattened row-per-line (" | " cells), figure captions kept,
+   back matter emitted under a `Declarations` heading (filed as `other`),
+   reference list still excluded.
+2. **Nested back-matter footnotes.** PeerJ puts COI and data-availability
+   `<fn-group>`s inside a back `<sec>`; the walker skipped them. Fix: `block()`
+   handles `fn-group` anywhere (abbreviation / edited-by notes skipped).
+3. **Duplicate LaTeX.** `<alternatives>` carried MathML plus a full LaTeX
+   document per formula; on PeerJ that was ~45% of the text (96k -> 51k chars).
+   Fix: `<tex-math>` skipped, MathML kept.
+4. **Europe PMC outage.** EPMC returned 502s, hangs and trickling downloads for
+   the whole session, so `parse_pmcid` failed outright. Fix: main text falls
+   back to NCBI E-utilities (same JATS, source tagged `ncbi-pmc:`); EPMC main
+   fetch capped at 20 s; supplement download capped at 30 s wall-clock (a
+   trickle never trips httpx's per-read timeout - observed 4 min 45 s); any
+   supplement failure degrades to `not_retrieved` with a warning, never
+   `none_exists`. Live re-test: 21 s via NCBI, identical text.
+5. **"60 leaves" wording.** Leaf 16 moved to E in 0.2.0, so development is 59;
+   server instructions, docstrings, README and the fan-out skill still said 60
+   (the skill also batched 16 for development). Corrected. Wording only - the
+   prompt text and prompt hash are unchanged.
+
+`INGEST_VERSION` 0.3.0 -> 0.4.0 because PMCID-derived text (and so
+`text_sha256`) changes; old and new stamps stay distinguishable. Spec and prompt
+are unchanged (tripod-ai-0.2.1 / judge-prompt 0.2.1). Pasted text and PDFs are
+unaffected. A paper also surfaced a real reporting error the tool caught:
+Liang & Luo state 19.03% early mortality in the text but 1,999 (15.99%) in
+Table 1.
+
 ## 2026-11-17 · Spec 0.2.1: four corrections from the finished adjudication
 The user approved all four spec changes recommended after the 72-cell
 adjudication. Element ids, kinds and counts are unchanged (tested), so the
