@@ -1,6 +1,6 @@
 # TRIPOD+AI Checklist MCP
 
-<!-- mcp-name: io.github.Black-Swan-Causal-Labs/tripod-ai-mcp -->
+<!-- mcp-name: com.blackswancausallabs/tripod-ai-mcp -->
 
 An MCP server that operationalizes the **TRIPOD+AI** reporting guideline
 (Collins et al., *BMJ* 2024;385:e078378) as a deterministic, provenanced
