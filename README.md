@@ -17,7 +17,7 @@ choice is `reported`.
 **Verdicts are derived, not asserted.** TRIPOD+AI ships an official expanded
 checklist (the "Explanation & Elaboration Light" supplement) that enumerates
 what each item actually requires. Those enumerations are encoded per leaf as
-**167 required elements**. The assessor marks every element
+**136 required elements**. The assessor marks every element
 `present` / `absent` / `not_triggered`, and the server computes the verdict:
 
 | element grid | verdict |
@@ -124,10 +124,11 @@ accession, or registration number. "Data available upon reasonable request" is
 named in the guideline itself as a platitude to avoid, and does not satisfy the
 element. Every render states this limit.
 
-**Six leaves are binary by construction.** `2.4`, `2.8`, `2.10`, `2.12`, `18b`
-and `27c` carry a single required element, so `partial` is arithmetically
-unreachable for them. Their rubrics say so explicitly, and a spec-load
-invariant enforces that they keep saying so.
+**26 leaves are binary by construction.** They carry a single required
+element, so `partial` is arithmetically unreachable for them (among them most
+abstract leaves, the external-artifact pointers 18b-18f, and 27c). Their
+rubrics say so explicitly, and a spec-load invariant enforces that every
+single-element leaf keeps saying so.
 
 **Item wording is ours, not the guideline's.** The render shows this
 instrument's own re-worded item labels, not the published checklist wording,
@@ -166,10 +167,11 @@ The validation rests on 9 papers from one clinical area (fetal growth) and one
 model family. Do not quote corpus rates from it as findings about the literature
 until it has been run on a broader corpus.
 
-Full numbers: `zamagni-corpus/FINDINGS.md` (kept outside this repository,
-because the corpus papers are third-party copyrighted articles).
-`build_coding_sheet` and `validate_against_gold` reproduce the agreement
-statistics.
+The corpus papers are third-party copyrighted articles, so the corpus and its
+full findings are kept outside this repository; the reference coding used for
+the tests is in `tests/gold/`. `build_coding_sheet` and `validate_against_gold`
+reproduce the agreement statistics on any corpus you assemble. The decision log
+(`docs/DECISIONS.md`) records the adjudication and every spec change.
 
 ## Attribution
 
@@ -178,7 +180,14 @@ server is an independent implementation and is not endorsed by the TRIPOD
 group. The encoded spec re-words item intent and requirements in its own words
 and is **not a substitute for the published checklist**.
 
-Sibling servers built on the same architecture: `target-mcp` (TARGET, for
-target-trial emulations) and `robins-i-mcp`.
+Sibling servers built on the same architecture:
+
+- [tripod-llm-mcp](https://github.com/Black-Swan-Causal-Labs/tripod-llm-mcp):
+  TRIPOD-LLM, for studies of large language models in health.
+- [tripod-srma-mcp](https://github.com/Black-Swan-Causal-Labs/tripod-srma-mcp):
+  TRIPOD-SRMA, for systematic reviews of prediction model studies.
+- [target-mcp](https://github.com/Black-Swan-Causal-Labs/target-mcp): TARGET,
+  for target-trial emulations.
+- [robins-i-mcp](https://github.com/Black-Swan-Causal-Labs/robins-i-mcp).
 
 Apache-2.0.

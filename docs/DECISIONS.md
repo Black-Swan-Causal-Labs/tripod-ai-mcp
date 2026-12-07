@@ -6,13 +6,27 @@ a future session (or contributor) doesn't re-litigate them. Newest first.
 Format: **what** — why — status.
 
 This server was forked from the TARGET Checklist MCP server
-(`../../TARGET Checklist MCP/target-mcp`, Apache-2.0, same authors), which is why
+([target-mcp](https://github.com/Black-Swan-Causal-Labs/target-mcp), Apache-2.0, same authors), which is why
 the ingestion, rendering, corpus and validation layers arrive mature. Decisions
 inherited from that fork are kept below the divider marked INHERITED, unchanged,
 because they still explain why those layers look the way they do. Decisions above
 it are TRIPOD+AI's own.
 
 ---
+
+## 2026-12-07 · Public-repo tidy-up
+
+**Removed `docs/METHODS.md` and `docs/INGESTION-AND-SCORING-DESIGN.md`** — both
+were TARGET-server documents carried over by the fork, each headed by a banner
+saying its guideline-specific content was wrong for TRIPOD+AI. In a public repo
+they mislead more than they help; the README now carries the methods summary and
+this log carries the rationale. Both remain in git history and in
+[target-mcp](https://github.com/Black-Swan-Causal-Labs/target-mcp).
+**CONTRIBUTING.md rewritten** (it still described TARGET and a CC BY-ND
+`OFFICIAL_TEXT` that this server does not use). **STATUS.md cut to a short
+public snapshot**; the long internal handoff is in git history. **README facts
+corrected**: 136 required elements (not 167) and 26 binary leaves (not six).
+— Status: done.
 
 ## 2026-12-07 · 0.3.0 contents: ingestion fixes from building TRIPOD-LLM and TRIPOD-SRMA
 
@@ -1312,7 +1326,7 @@ Multi-document ingestion with source-tagged evidence spans; Europe PMC retrieval
   papers. "Absence must never look like a finding."
 - `SUPPLEMENT_CONFIDENT = {retrieved, user_provided, none_exists}`; otherwise a
   floor failure is `pending_supplement`.
-- Status: done, committed. See `docs/INGESTION-AND-SCORING-DESIGN.md`.
+- Status: done, committed. (The design note it cites was a TARGET-era document, removed 2026-12-07; it is in git history and in target-mcp.)
 
 ## 2026-07-08 · Materiality layer deferred; floor kept strict
 Did **not** loosen completeness verdicts for "obvious" estimands; deferred a

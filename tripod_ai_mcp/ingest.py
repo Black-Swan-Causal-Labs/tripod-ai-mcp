@@ -230,7 +230,7 @@ _FLOW_DIAGRAM_RE = re.compile(
 
 
 # Supplement retrieval / availability states, stamped on every SectionMap and
-# carried into gating. See docs/INGESTION-AND-SCORING-DESIGN.md sec 1.4.
+# carried into gating. Design inherited from target-mcp; see docs/DECISIONS.md.
 #   retrieved     — supplement fetched automatically and ingested
 #   user_provided — supplement supplied by hand and ingested
 #   none_exists   — the article is known to have no supplement
