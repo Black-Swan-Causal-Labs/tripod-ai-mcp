@@ -72,9 +72,18 @@ def jats_to_text(xml_bytes: bytes) -> str:
     title = root.find(".//article-meta//article-title")
     if title is not None:
         out += [strip(title), ""]
-    abstract = root.find(".//article-meta//abstract")
-    if abstract is not None:
-        out += ["Abstract", strip(abstract), ""]
+    # Some publishers (JAMA network) carry several <abstract>s: a key-points box,
+    # a teaser, and the real structured abstract with no abstract-type. Taking
+    # the first one dropped the real abstract (PMC12541540). Prefer the untyped
+    # abstract, keep key points after it (authors' own summary of findings), and
+    # skip teasers (an editorial one-liner, not part of the paper).
+    abstracts = root.findall(".//article-meta//abstract")
+    main_abs = [a for a in abstracts if not a.get("abstract-type")]
+    extra = [a for a in abstracts if a.get("abstract-type") in ("key-points", "summary")]
+    chosen = main_abs + extra if main_abs else [a for a in abstracts
+                                                if a.get("abstract-type") != "teaser"][:1]
+    if chosen:
+        out += ["Abstract"] + [strip(a) for a in chosen] + [""]
 
     def table(tw: ET.Element) -> None:
         # Tables carry what TRIPOD+AI items 20-23 ask for (characteristics,
@@ -142,9 +151,28 @@ def jats_to_text(xml_bytes: bytes) -> str:
     for fs in root.findall(".//article-meta//funding-group"):
         if strip(fs):
             back += ["Funding", strip(fs), ""]
-    for fn in root.findall(".//article-meta//author-notes/fn"):
-        if fn.get("fn-type") in ("conflict", "COI-statement", "financial-disclosure", "con") and strip(fn):
-            back += [strip(fn), ""]
+    # author-notes: some publishers use typed <fn>s; the JAMA network puts its
+    # whole "Article Information" block here as <p>s (funding, role of the
+    # funder, conflicts, contributions, data sharing) - all dropped before
+    # (PMC12541540). Keep every paragraph/footnote except correspondence
+    # addresses and abbreviation lists.
+    # Europe PMC's copy of the same paper wraps these in <fn>s, one of them the
+    # correspondence block (label "✉", id "...cor..."); contact details never
+    # belong in a scoring document, so that is skipped in either form.
+    def _is_corresp(el):
+        lab = el.find("label")
+        return (el.tag == "corresp" or "cor" in (el.get("id") or "").lower()
+                or (lab is not None and "✉" in "".join(lab.itertext()))
+                or strip(el).lstrip("✉ ").lower().startswith("corresponding author"))
+    for an in root.findall(".//article-meta//author-notes"):
+        for c in an:
+            if c.tag in ("title", "label") or _is_corresp(c):
+                continue
+            if c.tag == "fn" and c.get("fn-type") in ("abbr", "edited-by", "reviewed-by", "present-address"):
+                continue
+            paras = c.findall("p") if c.tag == "fn" else [c]
+            back += [strip(x) for x in paras if x.tag == "p" and strip(x)]
+        back.append("")
     bk = root.find(".//back")
     if bk is not None:
         n0 = len(out)

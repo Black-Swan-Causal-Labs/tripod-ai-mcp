@@ -47,6 +47,7 @@ def _run_one(
     fetch_fn: Callable[..., Any],
     judge_fn: Callable[..., Any],
     *,
+    study_type: str,
     spec_version: str,
     model: str | None,
     include_supplements: bool,
@@ -63,7 +64,10 @@ def _run_one(
             kwargs = {"spec_version": spec_version}
             if model:
                 kwargs["model"] = model
-            assessment = judge_fn(sm, **kwargs)
+            # study_type is the judge's required second argument (it sets the
+            # denominator); omitting it made every real run fail with a
+            # TypeError that the fake-judge tests could not see.
+            assessment = judge_fn(sm, study_type, **kwargs)
             return {"pmcid": pmcid, "assessment": assessment}
         except Exception as exc:  # noqa: BLE001 — isolate per-paper failure
             if attempt < max_retries and _is_retryable(exc):
@@ -76,6 +80,7 @@ def _run_one(
 def run_corpus(
     pmcids: list[str],
     *,
+    study_type: str,
     spec_version: str = DEFAULT_VERSION,
     model: str | None = None,
     include_supplements: bool = True,
@@ -111,7 +116,7 @@ def run_corpus(
         futs = {
             pool.submit(
                 _run_one, pmcid, fetch_fn, judge_fn,
-                spec_version=spec_version, model=model,
+                study_type=study_type, spec_version=spec_version, model=model,
                 include_supplements=include_supplements, max_retries=max_retries,
             ): pmcid
             for pmcid in todo
@@ -204,6 +209,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-o", "--out-dir", help="Write assessments + aggregate here")
     ap.add_argument("-j", "--workers", type=int, default=8,
                     help="Max concurrent papers (default 8; raise to your rate limit)")
+    ap.add_argument("--study-type", required=True,
+                    choices=["development", "evaluation", "both"],
+                    help="Study type of every paper in the list (sets the denominator)")
     ap.add_argument("--model", default=None, help="Override the pinned judge model")
     ap.add_argument("--no-supplements", action="store_true",
                     help="Skip supplement retrieval")
@@ -223,7 +231,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[{done}/{total}] {pmcid}: {status}", file=sys.stderr)
 
     result = run_corpus(
-        pmcids, model=args.model, include_supplements=not args.no_supplements,
+        pmcids, study_type=args.study_type, model=args.model, include_supplements=not args.no_supplements,
         max_workers=args.workers, out_dir=args.out_dir, progress=_progress,
     )
     print(

@@ -256,6 +256,7 @@ def _manuscript_block(sm: SectionMap) -> str:
 
 
 _ABSTRACT_ONLY_MAX_CHARS = 6000
+_ABSTRACT_LENGTH_CHARS = 3000  # a pasted abstract rarely exceeds ~2,500 chars
 
 
 def select_leaves(
@@ -293,7 +294,14 @@ def select_leaves(
     present = {s.name for s in sm.sections}
     has_body_headings = "methods" in present and "results" in present
     substantial = len(sm.full_text) >= _ABSTRACT_ONLY_MAX_CHARS
-    if has_body_headings or substantial:
+    # A short document is abstract-only only if it LOOKS like an abstract: it
+    # carries an Abstract heading, or it is abstract-length outright. A research
+    # letter (JAHA, ~5.5k chars, no headings, no abstract by design) is a
+    # complete paper and must be scored in full - it was not, before this
+    # (PMC11935728, 2026-12-07: 11 of 51 leaves).
+    looks_like_abstract = ("abstract" in present
+                           or len(sm.full_text) < _ABSTRACT_LENGTH_CHARS)
+    if has_body_headings or substantial or not looks_like_abstract:
         return [it["id"] for it in spec["items"] if it["id"] in in_scope], excluded
 
     scored = [it["id"] for it in spec["items"]
