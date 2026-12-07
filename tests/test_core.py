@@ -1323,3 +1323,94 @@ def test_retrieve_falls_back_to_ncbi_when_europepmc_is_down(monkeypatch):
     assert sm.source == "ncbi-pmc:PMC123"
     assert sm.supplement_status == "not_retrieved"
     assert any("NCBI PMC" in w for w in sm.warnings)
+
+
+def test_jats_to_text_reads_tables_in_floats_group():
+    # Regression (PMC12104976, the TRIPOD-LLM paper): NIHMS author manuscripts
+    # put every table in <floats-group> after <body>; the checklist itself was
+    # Table 2 and came out missing.
+    from tripod_ai_mcp.retrieve import jats_to_text
+    xml = b"""<article><front><article-meta><title-group><article-title>T</article-title>
+      </title-group></article-meta></front><body><sec><title>Methods</title><p>See Table 2.</p></sec></body>
+      <floats-group><table-wrap><label>Table 2:</label><caption><p>Checklist</p></caption>
+        <table><tr><th>Item</th><th>Description</th></tr><tr><td>1</td><td>Identify the study.</td></tr></table>
+      </table-wrap></floats-group></article>"""
+    t = jats_to_text(xml)
+    assert "Table 2: Checklist" in t and "1 | Identify the study." in t
+def test_jats_to_text_prefers_the_structured_abstract_over_key_points():
+    # Regression (PMC12541540, JAMA Netw Open): the key-points box came first and
+    # was the only "abstract" ingested; the real structured abstract was dropped.
+    from tripod_ai_mcp.retrieve import jats_to_text
+    xml = b"""<article><front><article-meta><title-group><article-title>T</article-title></title-group>
+      <abstract abstract-type="key-points"><p>Question: can it?</p></abstract>
+      <abstract abstract-type="teaser"><p>Editorial teaser.</p></abstract>
+      <abstract><sec><title>Importance</title><p>Real abstract text.</p></sec></abstract>
+      </article-meta></front><body><sec><title>Methods</title><p>M.</p></sec></body></article>"""
+    t = jats_to_text(xml)
+    assert "Real abstract text." in t and "Question: can it?" in t
+    assert "Editorial teaser." not in t
+    assert t.index("Real abstract text.") < t.index("Question: can it?") < t.index("Methods")
+
+
+def test_research_letter_without_headings_is_scored_in_full():
+    # Regression (PMC11935728, JAHA research letter): ~5.5k chars, no section
+    # headings and no abstract by design, wrongly gated as abstract-only.
+    from tripod_ai_mcp.ingest import parse_text
+    from tripod_ai_mcp.assess import select_leaves
+    from tripod_ai_mcp.spec import load_spec
+    letter = "A study of something important.\n\n" + ("We did a careful thing and report it here. " * 120)
+    sm = parse_text(letter, manuscript_id="letter")
+    assert 3000 < len(sm.full_text) < 6000
+    spec = load_spec()
+    scored, excluded = select_leaves(sm, spec, 'evaluation')
+    assert not [e for e in excluded if e["cause"] == "abstract_only"]
+
+
+def test_jats_to_text_keeps_jama_article_information_paragraphs():
+    # Regression (PMC12541540, JAMA Netw Open): funding, role of the funder,
+    # conflicts and data sharing live as <p>s in <author-notes> and were dropped.
+    from tripod_ai_mcp.retrieve import jats_to_text
+    xml = b"""<article><front><article-meta><title-group><article-title>T</article-title></title-group>
+      <author-notes><title>Article Information</title><corresp>Corresponding Author: x@y.org</corresp>
+        <p content-type="COI-statement">Conflict of Interest Disclosures: None reported.</p>
+        <p content-type="funding-statement">Funding/Support: Grant 42.</p>
+        <p>Role of the Funder/Sponsor: The funder had no role.</p></author-notes>
+      </article-meta></front><body><sec><title>Methods</title><p>M.</p></sec></body></article>"""
+    t = jats_to_text(xml)
+    for s in ("None reported.", "Grant 42.", "The funder had no role."):
+        assert s in t and t.index(s) > t.index("Declarations")
+    assert "x@y.org" not in t
+
+
+def test_jats_to_text_author_notes_in_fn_form_drops_correspondence():
+    # Europe PMC's copy of PMC12541540 wraps Article Information in <fn>s,
+    # including a correspondence block that must never reach the scored text.
+    from tripod_ai_mcp.retrieve import jats_to_text
+    xml = """<article><front><article-meta><title-group><article-title>T</article-title></title-group>
+      <author-notes><fn id="p1"><p>Accepted: 2025.</p><p>Published: 2025.</p></fn>
+        <fn id="x1cor1"><label>✉</label><p>Corresponding Authors: Dr X (x@y.org).</p></fn>
+        <fn id="p4"><p>Funding/Support: Grant 42.</p><p>Role of the Funder: none.</p></fn></author-notes>
+      </article-meta></front><body><sec><title>Methods</title><p>M.</p></sec></body></article>""".encode()
+    t = jats_to_text(xml)
+    assert "Grant 42." in t and "Role of the Funder: none." in t
+    assert "x@y.org" not in t and "Accepted: 2025.\nPublished: 2025." in t
+
+
+def test_journal_panel_is_moved_out_of_the_abstract():
+    # Regression (EClinicalMedicine PMC12593713): the "Research in context"
+    # panel sits in the first body <p>; it was flattened into the text right
+    # after the abstract, and the sectioner filed it under the abstract.
+    from tripod_ai_mcp.retrieve import jats_to_text
+    from tripod_ai_mcp.ingest import parse_text
+    xml = b"""<article><front><article-meta><title-group><article-title>T</article-title></title-group>
+      <abstract><p>Real abstract.</p></abstract></article-meta></front><body><p>
+      <boxed-text><caption><title>Research in context</title></caption>
+        <sec><title>Evidence before this study</title><p>Panel evidence text.</p></sec></boxed-text></p>
+      <sec><title>Introduction</title><p>Intro text.</p></sec><sec><title>Methods</title><p>M.</p></sec>
+      <sec><title>Results</title><p>R.</p></sec></body></article>"""
+    t = jats_to_text(xml)
+    assert "Panel evidence text." in t and t.index("Panel evidence text.") > t.index("Declarations")
+    sm = parse_text(t, manuscript_id="panel")
+    ab = next(s for s in sm.sections if s.name == "abstract")
+    assert "Panel evidence text." not in t[ab.start:ab.end]
+    assert "Real abstract." in t[ab.start:ab.end]

@@ -59,7 +59,10 @@ def jats_to_text(xml_bytes: bytes) -> str:
         if el.text and el.tag != "tex-math":
             out.append(el.text)
         for child in el:
-            if child.tag != "tex-math":
+            # boxed-text (Lancet "Research in context", BMJ "What this study
+            # adds") is emitted as its own titled block by block(), never
+            # flattened into the paragraph that happens to contain it.
+            if child.tag not in ("tex-math", "boxed-text"):
                 out += text(child)
             if child.tail:
                 out.append(child.tail)
@@ -72,9 +75,18 @@ def jats_to_text(xml_bytes: bytes) -> str:
     title = root.find(".//article-meta//article-title")
     if title is not None:
         out += [strip(title), ""]
-    abstract = root.find(".//article-meta//abstract")
-    if abstract is not None:
-        out += ["Abstract", strip(abstract), ""]
+    # Some publishers (JAMA network) carry several <abstract>s: a key-points box,
+    # a teaser, and the real structured abstract with no abstract-type. Taking
+    # the first one dropped the real abstract (PMC12541540). Prefer the untyped
+    # abstract, keep key points after it (authors' own summary of findings), and
+    # skip teasers (an editorial one-liner, not part of the paper).
+    abstracts = root.findall(".//article-meta//abstract")
+    main_abs = [a for a in abstracts if not a.get("abstract-type")]
+    extra = [a for a in abstracts if a.get("abstract-type") in ("key-points", "summary")]
+    chosen = main_abs + extra if main_abs else [a for a in abstracts
+                                                if a.get("abstract-type") != "teaser"][:1]
+    if chosen:
+        out += ["Abstract"] + [strip(a) for a in chosen] + [""]
 
     def table(tw: ET.Element) -> None:
         # Tables carry what TRIPOD+AI items 20-23 ask for (characteristics,
@@ -94,9 +106,13 @@ def jats_to_text(xml_bytes: bytes) -> str:
         if child.tag == "sec":
             walk(child)
         elif child.tag in ("p", "list"):
-            out.append(strip(child))
+            if strip(child):
+                out.append(strip(child))
             for tw in child.iter("table-wrap"):  # tables nested inside a <p>
                 table(tw)
+            panels.extend(child.iter("boxed-text"))  # panels nested inside a <p>
+        elif child.tag == "boxed-text":
+            panels.append(child)
         elif child.tag == "table-wrap":
             table(child)
         elif child.tag == "fn-group":
@@ -112,6 +128,13 @@ def jats_to_text(xml_bytes: bytes) -> str:
             if cap:
                 out.append(cap)
 
+    # Journal panels (Lancet "Research in context", BMJ "What this study adds")
+    # sit between the abstract and the introduction. They are neither, and the
+    # sectioner (strictly ordered canonical sections) would file them under the
+    # abstract - which credited abstract leaves with panel text (EClinicalMedicine
+    # PMC12593713). They are collected here and emitted with the back matter.
+    panels: list[ET.Element] = []
+
     def walk(sec: ET.Element) -> None:
         t = sec.find("title")
         if t is not None:
@@ -125,6 +148,15 @@ def jats_to_text(xml_bytes: bytes) -> str:
         for child in body:
             block(child)
 
+    # Author manuscripts (NIHMS) and some publishers park every table and
+    # figure in a <floats-group> after <body>; they belong to the body text.
+    # Found on the TRIPOD-LLM paper (PMC12104976), whose checklist IS Table 2.
+    floats = root.find(".//floats-group")
+    if floats is not None:
+        for child in floats:
+            block(child)
+        out.append("")
+
     # Back matter: funding, conflicts of interest, ethics and data-availability
     # statements (TRIPOD+AI 17, 18a-18f) live here in most JATS, not in <body>.
     # Emitted under a "Declarations" heading so the section detector files it
@@ -133,9 +165,28 @@ def jats_to_text(xml_bytes: bytes) -> str:
     for fs in root.findall(".//article-meta//funding-group"):
         if strip(fs):
             back += ["Funding", strip(fs), ""]
-    for fn in root.findall(".//article-meta//author-notes/fn"):
-        if fn.get("fn-type") in ("conflict", "COI-statement", "financial-disclosure", "con") and strip(fn):
-            back += [strip(fn), ""]
+    # author-notes: some publishers use typed <fn>s; the JAMA network puts its
+    # whole "Article Information" block here as <p>s (funding, role of the
+    # funder, conflicts, contributions, data sharing) - all dropped before
+    # (PMC12541540). Keep every paragraph/footnote except correspondence
+    # addresses and abbreviation lists.
+    # Europe PMC's copy of the same paper wraps these in <fn>s, one of them the
+    # correspondence block (label "✉", id "...cor..."); contact details never
+    # belong in a scoring document, so that is skipped in either form.
+    def _is_corresp(el):
+        lab = el.find("label")
+        return (el.tag == "corresp" or "cor" in (el.get("id") or "").lower()
+                or (lab is not None and "✉" in "".join(lab.itertext()))
+                or strip(el).lstrip("✉ ").lower().startswith("corresponding author"))
+    for an in root.findall(".//article-meta//author-notes"):
+        for c in an:
+            if c.tag in ("title", "label") or _is_corresp(c):
+                continue
+            if c.tag == "fn" and c.get("fn-type") in ("abbr", "edited-by", "reviewed-by", "present-address"):
+                continue
+            paras = c.findall("p") if c.tag == "fn" else [c]
+            back += [strip(x) for x in paras if x.tag == "p" and strip(x)]
+        back.append("")
     bk = root.find(".//back")
     if bk is not None:
         n0 = len(out)
@@ -147,6 +198,17 @@ def jats_to_text(xml_bytes: bytes) -> str:
             elif child.tag == "fn-group":
                 block(child)
                 out.append("")
+        back += out[n0:]
+        del out[n0:]
+    for bx in panels:
+        n0 = len(out)
+        t = next((e for e in (bx.find("caption/title"), bx.find("title"),
+                              bx.find("label")) if e is not None and strip(e)), None)
+        out.append(strip(t) if t is not None else "Panel")
+        for c in bx:
+            if c.tag not in ("caption", "title", "label"):
+                block(c)
+        out.append("")
         back += out[n0:]
         del out[n0:]
     if any(line.strip() for line in back):

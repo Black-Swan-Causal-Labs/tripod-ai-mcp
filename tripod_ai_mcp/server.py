@@ -19,7 +19,10 @@ from __future__ import annotations
 
 from typing import Any, TypedDict
 
-from mcp.server.fastmcp import FastMCP
+from pathlib import Path
+
+from fastmcp import FastMCP
+from fastmcp.skills.provider import SkillsDirectoryProvider
 
 from . import assess as _assess
 from . import corpus as _corpus
@@ -82,7 +85,11 @@ mcp = FastMCP(
         "fetch both. render_checklist_docx returns the .docx bytes as base64 "
         "for retrieval (its server-side file path is not the caller's "
         "filesystem). (parse_pmcid and assess_manuscript mode='judge' exist for "
-        "headless corpus/batch runs, not the interactive review case.)"
+        "headless corpus/batch runs, not the interactive review case.) "
+        "FASTER REVIEWS: this server also ships an orchestration skill, "
+        "skill://tripod-ai-checklist-fanout/SKILL.md (Skills over MCP), that "
+        "fans the leaves out across parallel scoring subagents. If your client "
+        "supports subagents, read it and follow it instead of a single pass."
     ),
 )
 
@@ -697,6 +704,16 @@ def validate_against_gold(
     floor in published reviews), which is why Gwet's AC1 is reported alongside
     kappa - read AC1 on those leaves and ignore the kappa."""
     return _validate.compare(instrument, human_codings)
+
+
+# Skills over MCP (SEP-2640, io.modelcontextprotocol/skills). The fan-out
+# orchestration skill ships inside the package and is served at
+# skill://tripod-ai-checklist-fanout/SKILL.md, so a client that supports the
+# extension discovers it through skills/list with no repo checkout; a client
+# that does not still sees it as a plain resource. Source of truth is
+# tripod_ai_mcp/skills/ (the repo's .claude/skills entry is a symlink to it).
+SKILLS_DIR = Path(__file__).resolve().parent / "skills"
+mcp.add_provider(SkillsDirectoryProvider(SKILLS_DIR))
 
 
 def main() -> None:

@@ -14,6 +14,62 @@ it are TRIPOD+AI's own.
 
 ---
 
+## 2026-12-07 · 0.3.0 contents: ingestion fixes from building TRIPOD-LLM and TRIPOD-SRMA
+
+Besides serving the fan-out skill over MCP (entry below), 0.3.0 carries fixes
+to the shared ingestion and runner code found while test-running the two new
+sibling servers ([tripod-llm-mcp](https://github.com/Black-Swan-Causal-Labs/tripod-llm-mcp),
+[tripod-srma-mcp](https://github.com/Black-Swan-Causal-Labs/tripod-srma-mcp))
+on six published papers. Each has a regression test.
+
+1. Tables and figures parked in `<floats-group>` (NIHMS author manuscripts)
+   were dropped.
+2. JAMA papers carry several `<abstract>`s; the key-points box was ingested and
+   the real structured abstract dropped.
+3. JAMA's Article Information (funding, role of funder, conflicts, data
+   sharing) lives in `<author-notes>` and was dropped. The correspondence block
+   is explicitly excluded: contact details never enter the scored text.
+4. Lancet-family "Research in context" panels were read as abstract text;
+   journal panels now go to the back matter.
+5. A short research letter with no headings was gated as abstract-only. A
+   short document is now abstract-only only if it has an Abstract heading or
+   is abstract-length (<3k characters).
+6. `corpus_run` never passed `study_type` to the judge, so every real batch
+   run failed (broken in the published 0.2.x). The CLI now requires
+   `--study-type`.
+
+`INGEST_VERSION` 0.4.0 -> 0.5.0, since PMCID-derived text changes for JAMA,
+Lancet-family and NIHMS papers. Spec and prompt are unchanged
+(tripod-ai-0.2.1 / judge-prompt 0.2.1), so verdicts on unchanged text are
+unchanged.
+
+## 2026-11-30 · 0.3.0: the fan-out skill is served over MCP (Skills extension)
+
+The fan-out orchestration skill used to ship only in the repo
+(`.claude/skills/`), so a `pip install` user never got it and ran the slow
+single pass. SEP-2640 (`io.modelcontextprotocol/skills`, Final 2026-09-13; an
+open MCP standard, not OpenAI's, though OpenAI shipped client support early)
+lets a server publish skills: `skills/list` + `skills/get`, files at
+`skill://<name>/SKILL.md` read through `resources/read`.
+
+- **SDK move.** The mcp Python SDK (2.3.0) has not released the extension;
+  standalone FastMCP 4.2.6 has (`fastmcp.skills.provider`). The server moves
+  from `mcp.server.fastmcp` (mcp<2) to `fastmcp>=4.2.6,<5`, which brings mcp
+  2.x. The decorator API carried over unchanged; tests now go through a real
+  in-memory `fastmcp.Client`. The old deprecated resource-only providers
+  (removed in 4.3) are not used.
+- **One source of truth.** The skill moved to
+  `tripod_ai_mcp/skills/tripod-ai-checklist-fanout/` (package data, so it is in
+  the wheel); `.claude/skills/...` is a symlink to it, guarded by a test.
+- **Graceful degradation.** Clients without the extension see the same file
+  as a plain resource; the server instructions name the URI so any agent can
+  read it.
+- **Verified** in-memory, over real stdio, and in Claude Code (desktop,
+  bundled 2.1.331), which listed `skill://tripod-ai-checklist-fanout/SKILL.md`
+  after reconnecting. 94 tests pass.
+- This is the first piece of the shared core for the TRIPOD family (AI, LLM,
+  SRMA): each server serves its own fan-out skill the same way.
+
 ## 2026-11-30 · 0.2.2: PMCID ingestion fixes from the first real-world test runs
 
 After publishing 0.2.1 we scored three fresh open-access papers outside the

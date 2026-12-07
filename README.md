@@ -77,6 +77,22 @@ Eleven tools: `get_checklist`, `parse_manuscript`, `parse_pmcid`,
 `render_checklist_docx`, `render_checklist_html`, `aggregate_corpus`,
 `build_coding_sheet`, `validate_against_gold`.
 
+### The fan-out skill, served by the server
+
+Scoring 54-64 leaves in one pass is slow. The server ships an orchestration
+skill that splits the leaves across parallel scoring subagents (keeping each
+method leaf with its result leaf), merges them with integrity checks, and
+submits once. Since 0.3.0 it is delivered over MCP itself via the
+[Skills extension](https://modelcontextprotocol.io/seps/2640-skills-extension)
+(SEP-2640): `skill://tripod-ai-checklist-fanout/SKILL.md`.
+
+- Clients that support the extension (Claude Code, claude.ai connectors and
+  VS Code, all in beta) discover it through `skills/list` automatically -
+  nothing to install beyond the server.
+- Every other client still sees it as an ordinary MCP resource it can read.
+- In this repo, `.claude/skills/tripod-ai-checklist-fanout` links to the same
+  file, so Claude Code opened in a checkout finds it too.
+
 ## Install
 
 ```bash

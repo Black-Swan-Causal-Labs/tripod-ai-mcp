@@ -12,10 +12,14 @@ def _fake_fetch(pmcid, include_supplements=True):
     return {"pmcid": pmcid}  # judge_fn is also fake, so the type is irrelevant
 
 
+DECL = "evaluation"
+
+
 def _make_judge(fail_on=(), transient_once=()):
     calls = {}
 
-    def judge(sm, spec_version="target-0.1.0", model=None):
+    def judge(sm, study_type, spec_version="target-0.1.0", model=None):
+        assert study_type == DECL, study_type
         pmcid = sm["pmcid"]
         if pmcid in fail_on:
             raise RuntimeError("No JATS full text available")  # permanent
@@ -43,7 +47,7 @@ _RateLimit.__name__ = "RateLimitError"
 
 def test_all_succeed_and_aggregate():
     ids = [f"PMC{i}" for i in range(5)]
-    res = run_corpus(ids, fetch_fn=_fake_fetch, judge_fn=_make_judge(), max_workers=4)
+    res = run_corpus(ids, study_type=DECL, fetch_fn=_fake_fetch, judge_fn=_make_judge(), max_workers=4)
     assert res["n_requested"] == 5 and res["n_succeeded"] == 5 and res["n_failed"] == 0
     assert len(res["assessments"]) == 5
     assert res["aggregate"]["n_papers"] == 5
@@ -54,7 +58,7 @@ def test_all_succeed_and_aggregate():
 
 def test_failure_is_isolated_not_fatal():
     ids = ["PMC1", "PMC2", "PMCBAD", "PMC3"]
-    res = run_corpus(ids, fetch_fn=_fake_fetch,
+    res = run_corpus(ids, study_type=DECL, fetch_fn=_fake_fetch,
                      judge_fn=_make_judge(fail_on={"PMCBAD"}), max_workers=4)
     assert res["n_succeeded"] == 3 and res["n_failed"] == 1
     assert res["failures"][0]["pmcid"] == "PMCBAD"
@@ -64,7 +68,7 @@ def test_failure_is_isolated_not_fatal():
 
 
 def test_transient_error_is_retried():
-    res = run_corpus(["PMCFLAKY"], fetch_fn=_fake_fetch,
+    res = run_corpus(["PMCFLAKY"], study_type=DECL, fetch_fn=_fake_fetch,
                      judge_fn=_make_judge(transient_once={"PMCFLAKY"}),
                      max_workers=1, max_retries=2)
     assert res["n_succeeded"] == 1 and res["n_failed"] == 0
@@ -77,14 +81,14 @@ def test_permanent_error_not_retried_quickly():
 
 
 def test_duplicate_pmcids_deduped():
-    res = run_corpus(["PMC1", "PMC1", "PMC2"], fetch_fn=_fake_fetch,
+    res = run_corpus(["PMC1", "PMC1", "PMC2"], study_type=DECL, fetch_fn=_fake_fetch,
                      judge_fn=_make_judge(), max_workers=2)
     assert res["n_requested"] == 2 and res["n_succeeded"] == 2
 
 
 def test_out_dir_written(tmp_path):
     ids = ["PMC1", "PMC2"]
-    res = run_corpus(ids, fetch_fn=_fake_fetch, judge_fn=_make_judge(),
+    res = run_corpus(ids, study_type=DECL, fetch_fn=_fake_fetch, judge_fn=_make_judge(),
                      out_dir=str(tmp_path), max_workers=2)
     assert (tmp_path / "summary.json").exists()
     assert (tmp_path / "aggregate.json").exists()
