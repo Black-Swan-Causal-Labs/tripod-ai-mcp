@@ -1,6 +1,6 @@
 # Status & handoff
 
-Snapshot for picking the project back up cold. Last updated 2026-11-30.
+Snapshot for picking the project back up cold. Last updated 2026-12-07.
 
 ## Where this is
 
@@ -10,9 +10,9 @@ definitional cells is FINISHED** (53 instrument, 7 both, 7 reference, 5 neither)
 of the 83 disagreements with Zamagni's coding, 72% are definitional, 14%
 instrument error, 13% noise. A targeted blind re-score under 0.2.1 (run 5) fixes
 all 7 errors the spec and prompt rules target. Prompt rule 12 is now strict
-(prompt 0.2.1). **0.2.1 is published** (GitHub, PyPI, MCP registry, 2026-11-30); **0.2.2** (live) fixes PMCID ingestion found in the first real-world test runs; **0.3.0** (branch `v0.3.0-skills-over-mcp`, unreleased) moves to FastMCP 4 and serves the fan-out skill over MCP (see DECISIONS 2026-11-30). See `../zamagni-corpus/FINDINGS.md` for every number.
+(prompt 0.2.1). **0.2.1 is published** (GitHub, PyPI, MCP registry, 2026-11-30); **0.2.2** (live) fixes PMCID ingestion found in the first real-world test runs; **0.3.0** (staged 2026-12-07 for the TRIPOD bundle release) moves to FastMCP 4, serves the fan-out skill over MCP, and carries the ingestion fixes found building the TRIPOD-LLM and TRIPOD-SRMA siblings (see DECISIONS). See `../zamagni-corpus/FINDINGS.md` for every number.
 
-Forked from `target-mcp` on 2026-08-24 and retargeted to TRIPOD+AI. 94 tests
+Forked from `target-mcp` on 2026-08-24 and retargeted to TRIPOD+AI. 100 tests
 pass (`.venv/bin/python -m pytest tests/ -q`).
 
 - **GitHub:** https://github.com/Black-Swan-Causal-Labs/tripod-ai-mcp (public).

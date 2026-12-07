@@ -14,6 +14,35 @@ it are TRIPOD+AI's own.
 
 ---
 
+## 2026-12-07 · 0.3.0 contents: ingestion fixes from building TRIPOD-LLM and TRIPOD-SRMA
+
+Besides serving the fan-out skill over MCP (entry below), 0.3.0 carries fixes
+to the shared ingestion and runner code found while test-running the two new
+sibling servers ([tripod-llm-mcp](https://github.com/Black-Swan-Causal-Labs/tripod-llm-mcp),
+[tripod-srma-mcp](https://github.com/Black-Swan-Causal-Labs/tripod-srma-mcp))
+on six published papers. Each has a regression test.
+
+1. Tables and figures parked in `<floats-group>` (NIHMS author manuscripts)
+   were dropped.
+2. JAMA papers carry several `<abstract>`s; the key-points box was ingested and
+   the real structured abstract dropped.
+3. JAMA's Article Information (funding, role of funder, conflicts, data
+   sharing) lives in `<author-notes>` and was dropped. The correspondence block
+   is explicitly excluded: contact details never enter the scored text.
+4. Lancet-family "Research in context" panels were read as abstract text;
+   journal panels now go to the back matter.
+5. A short research letter with no headings was gated as abstract-only. A
+   short document is now abstract-only only if it has an Abstract heading or
+   is abstract-length (<3k characters).
+6. `corpus_run` never passed `study_type` to the judge, so every real batch
+   run failed (broken in the published 0.2.x). The CLI now requires
+   `--study-type`.
+
+`INGEST_VERSION` 0.4.0 -> 0.5.0, since PMCID-derived text changes for JAMA,
+Lancet-family and NIHMS papers. Spec and prompt are unchanged
+(tripod-ai-0.2.1 / judge-prompt 0.2.1), so verdicts on unchanged text are
+unchanged.
+
 ## 2026-11-30 · 0.3.0: the fan-out skill is served over MCP (Skills extension)
 
 The fan-out orchestration skill used to ship only in the repo
