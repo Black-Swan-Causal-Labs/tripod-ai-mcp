@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: >-
+  Please cite this software if you use it in your research. When describing
+  the TRIPOD+AI reporting guideline, also cite Collins et al. (2024),
+  https://doi.org/10.1136/bmj-2023-078378.
+type: software
+title: "TRIPOD+AI Checklist MCP Server"
+authors:
+  - family-names: "Diaz-Decaro"
+    given-names: "John"
+    affiliation: "Black Swan Causal Labs"
+    orcid: "https://orcid.org/0000-0001-6487-2113"
+version: "0.3.0"
+license: Apache-2.0
+repository-code: "https://github.com/Black-Swan-Causal-Labs/tripod-ai-mcp"
+abstract: >-
+  The TRIPOD+AI Checklist MCP Server helps researchers assess reporting
+  completeness in clinical prediction model studies using regression or
+  machine learning. It uses the Model Context Protocol (MCP) to link
+  item-level assessments to evidence in the study report. The assessments
+  address reporting completeness
+  only.
+keywords:
+  - "TRIPOD+AI"
+  - clinical prediction models
+  - reporting completeness
+  - reporting guidelines
+  - Model Context Protocol
