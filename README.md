@@ -2,6 +2,8 @@
 
 <!-- mcp-name: com.blackswancausallabs/tripod-ai-mcp -->
 
+[![DOI: 10.5281/zenodo.25368444](https://zenodo.org/badge/DOI/10.5281/zenodo.25368444.svg)](https://doi.org/10.5281/zenodo.25368444)
+
 An MCP server that operationalizes the **TRIPOD+AI** reporting guideline
 (Collins et al., *BMJ* 2024;385:e078378) as a deterministic, provenanced
 instrument for measuring how completely a clinical prediction model study
